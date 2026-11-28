@@ -237,6 +237,9 @@ ex:MyOffer rdfs:subClassOf odrl:Offer .
 ex:MyRule rdfs:subClassOf odrl:Rule .
 ex:myLogicalOp rdfs:subPropertyOf odrl:operand .
 ex:MyPermission rdfs:subClassOf odrl:Permission .
+ex:summary rdfs:subPropertyOf odrl:relation .
+ex:myFunctionRole rdfs:subPropertyOf odrl:function .
+ex:myDeeperRole rdfs:subPropertyOf ex:myFunctionRole .
 `;
   /** @returns A fresh copy of the full SHACL file as quads. */
   const shapes = (): Quad[] => parser.parse(SHAPES);
@@ -312,6 +315,32 @@ ex:MyPermission rdfs:subClassOf odrl:Permission .
     expect(targets(result, 'PermissionShape')).toContain('ex:MyPermission');
     expect(targets(result, 'PermissionShape')).not.toContain('ex:MyRule');
     expect(targets(result, 'ProhibitionShape')).not.toContain('ex:MyPermission');
+  });
+
+  it('declares operand subproperties as a property path of the closed logical constraint shape.', (): void => {
+    const result = new Store(addProfileToShape(shapes(), parser.parse(PROFILE)));
+    const SH_NS = 'http://www.w3.org/ns/shacl#';
+    const paths = result.getObjects(namedNode(`${EX}LogicalConstraintShape`), namedNode(`${SH_NS}property`), null)
+      .flatMap((property): string[] => result.getObjects(property, namedNode(`${SH_NS}path`), null).map((term): string => term.value));
+    expect(paths).toContain(`${EX}myLogicalOp`);
+  });
+
+  it('adds a property shape per function and relation subproperty (transitively) to the rule and policy shapes.', (): void => {
+    const result = new Store(addProfileToShape(shapes(), parser.parse(PROFILE)));
+    const SH_NS = 'http://www.w3.org/ns/shacl#';
+    /** The `sh:node` and `sh:maxCount` values of the property shapes of `shape` with path `ex:<path>`. */
+    const constraints = (shape: string, path: string): string[] =>
+      result.getObjects(namedNode(EX + shape), namedNode(`${SH_NS}property`), null)
+        .filter((property): boolean => result.countQuads(property as Quad_Subject, namedNode(`${SH_NS}path`), namedNode(EX + path), null) > 0)
+        .flatMap((property): string[] => [ 'node', 'maxCount' ]
+          .flatMap((name): string[] => result.getObjects(property, namedNode(SH_NS + name), null)
+            .map((term): string => `${name} ${term.value.replace(EX, 'ex:')}`)))
+        .sort();
+    for (const shape of [ 'RuleShape', 'PolicyShape' ]) {
+      expect(constraints(shape, 'myFunctionRole')).toEqual([ 'node ex:PartyValueShape' ]);
+      expect(constraints(shape, 'myDeeperRole')).toEqual([ 'node ex:PartyValueShape' ]);
+      expect(constraints(shape, 'summary')).toEqual([ 'maxCount 1', 'node ex:AssetValueShape' ]);
+    }
   });
 
   it('does not modify the input.', (): void => {

@@ -25,6 +25,9 @@ const MESSAGES = {
     R32: 'An action outside the ODRL vocabulary requires a declared odrl:profile.',
     R33: 'A constraint term (leftOperand/operator) outside the ODRL vocabulary requires a declared odrl:profile.',
     R112: 'A Rule may have one uid, and it must be an IRI.',
+    // The value of a function or relation is checked with the party or asset shape, whose message is reported
+    FUNCTION: 'A Party may have one uid, and it must be an IRI.',
+    RELATION: 'An Asset may have one uid, and it must be an IRI.',
 };
 
 // Policy template
@@ -62,6 +65,10 @@ describe('The rule shapes', () => {
         [ 'R28', ':policy1 a odrl:Set ; odrl:prohibition :rule1 . :rule1 a odrl:Prohibition ; odrl:action odrl:print ; odrl:target :asset1 ; odrl:remedy :rule2 . :rule2 odrl:action odrl:delete .' ],
         [ 'R30', ':policy1 a odrl:Set ; odrl:obligation :rule1 . :rule1 a odrl:Duty ; odrl:action odrl:compensate ; odrl:consequence :rule2 . :rule2 a odrl:Duty ; odrl:action odrl:inform .' ],
         [ 'R30', ':policy1 a odrl:Set ; odrl:obligation :rule1 . :rule1 a odrl:Duty ; odrl:action odrl:compensate ; odrl:consequence :rule2 . :rule2 odrl:action odrl:inform .' ],
+        // Functions and relations other than assigner, assignee and target are not expanded by the normalization
+        [ 'FUNCTION', ':policy1 a odrl:Set ; odrl:obligation :rule1 . :rule1 a odrl:Duty ; odrl:action odrl:inform ; odrl:informedParty :alice, :bob .' ],
+        [ 'FUNCTION', ':policy1 a odrl:Set ; odrl:informedParty :alice ; odrl:obligation :rule1 . :rule1 a odrl:Duty ; odrl:action odrl:inform .' ],
+        [ 'RELATION', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:derive ; odrl:target :asset1 ; odrl:output :asset2 . :asset2 a odrl:Asset .' ],
     ])('%s: a valid policy is accepted (%s).', async (_, triples) => {
         expect(await validate(triples)).toEqual({ valid: true, messages: [] });
     });
@@ -88,6 +95,8 @@ describe('The rule shapes', () => {
         [ 'R32', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action :myAction ; odrl:target :asset1 .' ],
         [ 'R33', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:constraint [ odrl:leftOperand :myOperand ; odrl:operator odrl:eq ; odrl:rightOperand 5 ] .' ],
         [ 'R112', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:uid "rule1" ; odrl:action odrl:use ; odrl:target :asset1 .' ],
+        [ 'FUNCTION', ':policy1 a odrl:Set ; odrl:obligation :rule1 . :rule1 a odrl:Duty ; odrl:action odrl:inform ; odrl:informedParty :carol . :carol a odrl:Party ; odrl:uid "carol" .' ],
+        [ 'RELATION', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:derive ; odrl:target :asset1 ; odrl:output :asset2 . :asset2 a odrl:Asset ; odrl:uid "asset2" .' ],
     ])('%s: %s is reported.', async (requirement, triples) => {
         const result = await validate(triples);
 
