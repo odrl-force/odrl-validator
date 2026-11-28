@@ -170,7 +170,10 @@
         sh:maxCount 1 ;
         sh:node :ConstraintListShape ;
         sh:message "A LogicalConstraint must contain one of odrl:and, odrl:or, odrl:xone, or odrl:andSequence." ;
-    ] .
+    ] ;
+
+    # Allows the operands on this closed shape: sh:closed does not cover the sh:alternativePath of R43, unfortunately.
+    sh:property [ sh:path odrl:or ], [ sh:path odrl:xone ], [ sh:path odrl:and ], [ sh:path odrl:andSequence ] .
 
 # R44: each element of a LogicalConstraint must be a valid Constraint
 :ConstraintListShape a sh:NodeShape ;

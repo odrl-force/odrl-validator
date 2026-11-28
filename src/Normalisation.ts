@@ -85,7 +85,10 @@ export function inferConstraints(quads: Quad[]):Quad[]  {
         [ODRL.terms.leftOperand, ODRL.terms.Constraint],
         [ODRL.terms.rightOperand, ODRL.terms.Constraint],
         [ODRL.terms.operator, ODRL.terms.Constraint],
-        [ODRL.terms.operand, ODRL.terms.LogicalConstraint],
+        [ODRL.terms.and, ODRL.terms.LogicalConstraint],
+        [ODRL.terms.or, ODRL.terms.LogicalConstraint],
+        [ODRL.terms.xone, ODRL.terms.LogicalConstraint],
+        [ODRL.terms.andSequence, ODRL.terms.LogicalConstraint],
     ];
 
     for (const [relation, constraintClass] of constraintRelations) {

@@ -6,7 +6,8 @@
     sh:targetClass odrl:Permission, odrl:Prohibition, odrl:Duty ;
 
     sh:closed true;
-    sh:ignoredProperties ( odrl:duty odrl:remedy odrl:consequence <http://example.org/ns/derivedFrom> ) ;
+    # These ignored properties are checked individually (the ones of ODRL) or come from the atomization
+    sh:ignoredProperties ( odrl:duty odrl:remedy odrl:consequence <http://example.org/ns/derivedFrom> dcterms:description ) ;
 
     # R???: a rule must be typed as an ODRL Permission, ODRL Prohibition or ODRL Duty.
     sh:or (
@@ -140,6 +141,22 @@
         sh:message "The assigner should be a Party or PartyCollection." ;
     ] ;
 
+    # the other party functions (any number) and asset relations (at most one) of ODRL; a profile adds its own
+    sh:property [ sh:path odrl:attributedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:attributingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:compensatedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:compensatingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:consentedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:consentingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:contractedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:contractingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:informedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:informingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:trackedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:trackingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:output ; sh:node :AssetValueShape ] ;
+    sh:property [ sh:path odrl:output ; sh:maxCount 1 ; sh:message "A Rule may have at most one output." ] ;
+
     # R23: each constraint in a rule must be a valid Constraint or LogicalConstraint
     sh:property [
         sh:path odrl:constraint ;
@@ -156,6 +173,18 @@
         sh:path odrl:constraint ;
         sh:node :AllowedConstraintValueShape ;
     ] .
+
+#################################################
+# Values of party functions and asset relations
+#################################################
+
+:PartyValueShape a sh:NodeShape ;
+    sh:or ( [ sh:node :PartyShape ] [ sh:node :PartyCollectionShape ] ) ;
+    sh:message "A party function should refer to a supported party or a blank node with rdf:value." .
+
+:AssetValueShape a sh:NodeShape ;
+    sh:or ( [ sh:node :AssetShape ] [ sh:node :AssetCollectionShape ] ) ;
+    sh:message "An asset relation should refer to a supported asset or a blank node with rdf:value." .
 
 # Needs profile
 

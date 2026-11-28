@@ -1,4 +1,5 @@
 
+@prefix dcterms: <http://purl.org/dc/terms/>.
 @prefix : <http://example.com/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix odrl: <http://www.w3.org/ns/odrl/2/> .
@@ -31,6 +32,25 @@
         sh:qualifiedMinCount 1 ;
         sh:message "The policy type must be an ODRL policy class, or a subclass of odrl:Policy defined in a loaded profile." ;
     ] ;
+
+# ignore metadata DC terms
+    sh:ignoredProperties ( dcterms:abstract dcterms:accessRights dcterms:accrualMethod dcterms:accrualPeriodicity dcterms:accrualPolicy dcterms:alternative dcterms:audience dcterms:available dcterms:bibliographicCitation dcterms:conformsTo dcterms:contributor dcterms:coverage dcterms:created dcterms:creator dcterms:date dcterms:dateAccepted dcterms:dateCopyrighted dcterms:dateSubmitted dcterms:description dcterms:educationLevel dcterms:extent dcterms:format dcterms:hasFormat dcterms:hasPart dcterms:hasVersion dcterms:identifier dcterms:instructionalMethod dcterms:isFormatOf dcterms:isPartOf dcterms:isReferencedBy dcterms:isReplacedBy dcterms:isRequiredBy dcterms:isVersionOf dcterms:issued dcterms:language dcterms:license dcterms:mediator dcterms:medium dcterms:modified dcterms:provenance dcterms:publisher dcterms:references dcterms:relation dcterms:replaces dcterms:requires dcterms:rights dcterms:rightsHolder dcterms:source dcterms:spatial dcterms:subject dcterms:tableOfContents dcterms:temporal dcterms:title dcterms:type dcterms:valid ) ;
+
+    # the other party functions (any number) and asset relations (at most one) of ODRL, shared by all rules (compact policies); a profile adds its own
+    sh:property [ sh:path odrl:attributedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:attributingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:compensatedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:compensatingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:consentedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:consentingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:contractedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:contractingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:informedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:informingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:trackedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:trackingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:output ; sh:node :AssetValueShape ] ;
+    sh:property [ sh:path odrl:output ; sh:maxCount 1 ; sh:message "A Policy may have at most one output." ] ;
 
     # R04: a policy uid must be an IRI and appear at most once
     sh:property [
@@ -186,7 +206,8 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:targetClass odrl:Permission, odrl:Prohibition, odrl:Duty ;
 
     sh:closed true;
-    sh:ignoredProperties ( odrl:duty odrl:remedy odrl:consequence <http://example.org/ns/derivedFrom> ) ;
+    # These ignored properties are checked individually (the ones of ODRL) or come from the atomization
+    sh:ignoredProperties ( odrl:duty odrl:remedy odrl:consequence <http://example.org/ns/derivedFrom> dcterms:description ) ;
 
     # R???: a rule must be typed as an ODRL Permission, ODRL Prohibition or ODRL Duty.
     sh:or (
@@ -320,6 +341,22 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
         sh:message "The assigner should be a Party or PartyCollection." ;
     ] ;
 
+    # the other party functions (any number) and asset relations (at most one) of ODRL; a profile adds its own
+    sh:property [ sh:path odrl:attributedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:attributingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:compensatedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:compensatingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:consentedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:consentingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:contractedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:contractingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:informedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:informingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:trackedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:trackingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:output ; sh:node :AssetValueShape ] ;
+    sh:property [ sh:path odrl:output ; sh:maxCount 1 ; sh:message "A Rule may have at most one output." ] ;
+
     # R23: each constraint in a rule must be a valid Constraint or LogicalConstraint
     sh:property [
         sh:path odrl:constraint ;
@@ -336,6 +373,18 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
         sh:path odrl:constraint ;
         sh:node :AllowedConstraintValueShape ;
     ] .
+
+#################################################
+# Values of party functions and asset relations
+#################################################
+
+:PartyValueShape a sh:NodeShape ;
+    sh:or ( [ sh:node :PartyShape ] [ sh:node :PartyCollectionShape ] ) ;
+    sh:message "A party function should refer to a supported party or a blank node with rdf:value." .
+
+:AssetValueShape a sh:NodeShape ;
+    sh:or ( [ sh:node :AssetShape ] [ sh:node :AssetCollectionShape ] ) ;
+    sh:message "An asset relation should refer to a supported asset or a blank node with rdf:value." .
 
 # Needs profile
 
@@ -688,7 +737,10 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
         sh:maxCount 1 ;
         sh:node :ConstraintListShape ;
         sh:message "A LogicalConstraint must contain one of odrl:and, odrl:or, odrl:xone, or odrl:andSequence." ;
-    ] .
+    ] ;
+
+    # Allows the operands on this closed shape: sh:closed does not cover the sh:alternativePath of R43, unfortunately.
+    sh:property [ sh:path odrl:or ], [ sh:path odrl:xone ], [ sh:path odrl:and ], [ sh:path odrl:andSequence ] .
 
 # R44: each element of a LogicalConstraint must be a valid Constraint
 :ConstraintListShape a sh:NodeShape ;

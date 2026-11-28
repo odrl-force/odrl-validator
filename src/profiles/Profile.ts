@@ -1,4 +1,4 @@
-import type { NamedNode, Quad, Term } from '@rdfjs/types';
+import type { NamedNode, Quad, Quad_Subject, Term } from '@rdfjs/types';
 import { DataFactory, Store } from 'n3';
 import { createVocabulary } from 'rdf-vocabulary';
 import { ODRL, RDF, RDFS, SH, XSD } from '../util/Vocabulary';
@@ -14,6 +14,8 @@ const SHAPE = createVocabulary(SHAPE_NAMESPACE,
   'AllowedConstraintValueShape',
   'ConflictStrategyShape',
   'LogicalConstraintShape',
+  'AssetValueShape',
+  'PartyValueShape',
   'PolicyShape',
   'RuleShape');
 
@@ -217,7 +219,8 @@ function addSubclassTargets(shape: Quad[], profile: Store): Quad[] {
  * like `odrl:and`, `odrl:or`, `odrl:xone` and `odrl:andSequence`. For each subproperty `p`:
  *
  * - `:LogicalConstraintShape sh:targetSubjectsOf p` is added;
- * - `p` is appended to the `sh:alternativePath` list of the shape.
+ * - `p` is appended to the `sh:alternativePath` list of the shape;
+ * - `:LogicalConstraintShape sh:property [ sh:path p ]` is added (unless present), so the closed shape allows `p`.
  *
  * @throws Error - If the profile has operand subproperties and the shape has no `sh:alternativePath` list.
  */
@@ -232,8 +235,61 @@ function addOperandSubproperties(shape: Quad[], profile: Store): Quad[] {
   for (const operand of operands) {
     result = appendToList(result, head, operand);
     result = [ ...result, quad(logicalShape, SH.terms.targetSubjectsOf, operand) ];
+    // Allows the operand on the closed shape: sh:closed does not cover the sh:alternativePath, unfortunately.
+    const store = new Store(result);
+    const hasPath = store.getObjects(logicalShape, SH.terms.property, null)
+      .some((property): boolean => store.countQuads(property as Quad_Subject, SH.terms.path, operand, null) > 0);
+    if (!hasPath) {
+      const property = blankNode();
+      result = [ ...result, quad(logicalShape, SH.terms.property, property), quad(property, SH.terms.path, operand) ];
+    }
   }
   return result;
+}
+
+/**
+ * Supports the profile's own party functions and asset relations: its subproperties (transitively)
+ * of `odrl:function` and `odrl:relation`. For each such property `p`, `:RuleShape` and `:PolicyShape` get
+ *
+ * - for a function: `sh:property [ sh:path p ; sh:node :PartyValueShape ]` (any number of values);
+ * - for a relation: `sh:property [ sh:path p ; sh:node :AssetValueShape ]` and `sh:property [ sh:path p ; sh:maxCount 1 ]`.
+ *
+ * Declaring `p` as a path is also what allows it on these closed shapes.
+ * A shape that already has a property shape with path `p` is skipped, so applying a profile twice adds nothing.
+ */
+function addFunctionsAndRelations(shape: Quad[], profile: Store): Quad[] {
+  const shapeStore = new Store(shape);
+  const added: Quad[] = [];
+  for (const [ root, valueShape, maxOne ] of [
+    [ ODRL.terms.function, SHAPE.terms.PartyValueShape, false ],
+    [ ODRL.terms.relation, SHAPE.terms.AssetValueShape, true ],
+  ] as const) {
+    for (const property of descendantsOf(profile, root, RDFS.terms.subPropertyOf)) {
+      for (const [ target, name ] of [ [ SHAPE.terms.RuleShape, 'Rule' ], [ SHAPE.terms.PolicyShape, 'Policy' ] ] as const) {
+        const hasPath = shapeStore.getObjects(target, SH.terms.property, null)
+          .some((existing): boolean => shapeStore.countQuads(existing as Quad_Subject, SH.terms.path, property, null) > 0);
+        if (hasPath) {
+          continue;
+        }
+        const value = blankNode();
+        added.push(
+          quad(target, SH.terms.property, value),
+          quad(value, SH.terms.path, property),
+          quad(value, SH.terms.node, valueShape),
+        );
+        if (maxOne) {
+          const count = blankNode();
+          added.push(
+            quad(target, SH.terms.property, count),
+            quad(count, SH.terms.path, property),
+            quad(count, SH.terms.maxCount, literal('1', XSD.terms.integer)),
+            quad(count, SH.terms.message, literal(`A ${name} may have at most one ${property.value}.`)),
+          );
+        }
+      }
+    }
+  }
+  return [ ...shape, ...added ];
 }
 
 /**
@@ -333,6 +389,7 @@ export function addProfileToShape(shape: Quad[], profile: Quad[]): Quad[] {
   result = addAllowedValues(result, profileStore);
   result = addSubclassTargets(result, profileStore);
   result = addOperandSubproperties(result, profileStore);
+  result = addFunctionsAndRelations(result, profileStore);
   result = addRuleTypes(result, profileStore);
 
   // A store is a set: this drops quads that were already there or were added twice.

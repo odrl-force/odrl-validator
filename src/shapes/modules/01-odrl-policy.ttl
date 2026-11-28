@@ -25,6 +25,22 @@
 # ignore metadata DC terms
     sh:ignoredProperties ( dcterms:abstract dcterms:accessRights dcterms:accrualMethod dcterms:accrualPeriodicity dcterms:accrualPolicy dcterms:alternative dcterms:audience dcterms:available dcterms:bibliographicCitation dcterms:conformsTo dcterms:contributor dcterms:coverage dcterms:created dcterms:creator dcterms:date dcterms:dateAccepted dcterms:dateCopyrighted dcterms:dateSubmitted dcterms:description dcterms:educationLevel dcterms:extent dcterms:format dcterms:hasFormat dcterms:hasPart dcterms:hasVersion dcterms:identifier dcterms:instructionalMethod dcterms:isFormatOf dcterms:isPartOf dcterms:isReferencedBy dcterms:isReplacedBy dcterms:isRequiredBy dcterms:isVersionOf dcterms:issued dcterms:language dcterms:license dcterms:mediator dcterms:medium dcterms:modified dcterms:provenance dcterms:publisher dcterms:references dcterms:relation dcterms:replaces dcterms:requires dcterms:rights dcterms:rightsHolder dcterms:source dcterms:spatial dcterms:subject dcterms:tableOfContents dcterms:temporal dcterms:title dcterms:type dcterms:valid ) ;
 
+    # the other party functions (any number) and asset relations (at most one) of ODRL, shared by all rules (compact policies); a profile adds its own
+    sh:property [ sh:path odrl:attributedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:attributingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:compensatedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:compensatingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:consentedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:consentingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:contractedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:contractingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:informedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:informingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:trackedParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:trackingParty ; sh:node :PartyValueShape ] ;
+    sh:property [ sh:path odrl:output ; sh:node :AssetValueShape ] ;
+    sh:property [ sh:path odrl:output ; sh:maxCount 1 ; sh:message "A Policy may have at most one output." ] ;
+
     # R04: a policy uid must be an IRI and appear at most once
     sh:property [
         sh:path odrl:uid ;

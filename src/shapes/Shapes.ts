@@ -1,4 +1,5 @@
-export const SHAPES: string = `@prefix ex: <http://example.org/> .
+export const SHAPES: string = `@prefix dct: <http://purl.org/dc/terms/> .
+@prefix ex: <http://example.org/> .
 @prefix odrl: <http://www.w3.org/ns/odrl/2/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -18,6 +19,49 @@ export const SHAPES: string = `@prefix ex: <http://example.org/> .
       sh:in (odrl:Policy odrl:Agreement odrl:Assertion odrl:Offer odrl:Privacy odrl:Request odrl:Set odrl:Ticket)
     ] ;
     sh:qualifiedMinCount 1
+  ], [
+    sh:path odrl:attributedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:attributingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:compensatedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:compensatingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:consentedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:consentingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:contractedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:contractingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:informedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:informingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:trackedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:trackingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:output ;
+    sh:node <http://example.com/AssetValueShape>
+  ], [
+    sh:message "A Policy may have at most one output." ;
+    sh:path odrl:output ;
+    sh:maxCount 1
   ], [
     sh:nodeKind sh:IRI ;
     sh:message "A Policy may have one uid, and it must be an IRI." ;
@@ -82,7 +126,8 @@ export const SHAPES: string = `@prefix ex: <http://example.org/> .
     sh:message "Conflict strategy must appear at most once and be a ConflictTerm: odrl:perm, odrl:prohibit, or odrl:invalid." ;
     sh:path odrl:conflict ;
     sh:maxCount 1
-  ] .
+  ] ;
+  sh:ignoredProperties (dct:abstract dct:accessRights dct:accrualMethod dct:accrualPeriodicity dct:accrualPolicy dct:alternative dct:audience dct:available dct:bibliographicCitation dct:conformsTo dct:contributor dct:coverage dct:created dct:creator dct:date dct:dateAccepted dct:dateCopyrighted dct:dateSubmitted dct:description dct:educationLevel dct:extent dct:format dct:hasFormat dct:hasPart dct:hasVersion dct:identifier dct:instructionalMethod dct:isFormatOf dct:isPartOf dct:isReferencedBy dct:isReplacedBy dct:isRequiredBy dct:isVersionOf dct:issued dct:language dct:license dct:mediator dct:medium dct:modified dct:provenance dct:publisher dct:references dct:relation dct:replaces dct:requires dct:rights dct:rightsHolder dct:source dct:spatial dct:subject dct:tableOfContents dct:temporal dct:title dct:type dct:valid) .
 
 odrl:Agreement rdfs:subClassOf odrl:Policy .
 
@@ -97,6 +142,22 @@ odrl:Request rdfs:subClassOf odrl:Policy .
 odrl:Set rdfs:subClassOf odrl:Policy .
 
 odrl:Ticket rdfs:subClassOf odrl:Policy .
+
+<http://example.com/PartyValueShape> a sh:NodeShape ;
+  sh:message "A party function should refer to a supported party or a blank node with rdf:value." ;
+  sh:or ([
+    sh:node <http://example.com/PartyShape>
+  ] [
+    sh:node <http://example.com/PartyCollectionShape>
+  ]) .
+
+<http://example.com/AssetValueShape> a sh:NodeShape ;
+  sh:message "An asset relation should refer to a supported asset or a blank node with rdf:value." ;
+  sh:or ([
+    sh:node <http://example.com/AssetShape>
+  ] [
+    sh:node <http://example.com/AssetCollectionShape>
+  ]) .
 
 <http://example.com/PermissionShape> a sh:NodeShape ;
   sh:targetClass odrl:Permission ;
@@ -333,6 +394,49 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     ]) ;
     sh:severity sh:Warning
   ], [
+    sh:path odrl:attributedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:attributingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:compensatedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:compensatingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:consentedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:consentingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:contractedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:contractingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:informedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:informingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:trackedParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:trackingParty ;
+    sh:node <http://example.com/PartyValueShape>
+  ], [
+    sh:path odrl:output ;
+    sh:node <http://example.com/AssetValueShape>
+  ], [
+    sh:message "A Rule may have at most one output." ;
+    sh:path odrl:output ;
+    sh:maxCount 1
+  ], [
     sh:message "Each constraint must conform to ODRL constraint or ODRL logical constraint." ;
     sh:path odrl:constraint ;
     sh:or ([
@@ -345,14 +449,14 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:node <http://example.com/AllowedConstraintValueShape> ;
     sh:severity sh:Violation
   ] ;
+  sh:ignoredProperties (odrl:duty odrl:remedy odrl:consequence <http://example.org/ns/derivedFrom> dct:description) ;
   sh:or ([
     sh:class odrl:Permission
   ] [
     sh:class odrl:Prohibition
   ] [
     sh:class odrl:Duty
-  ]) ;
-  sh:ignoredProperties (odrl:duty odrl:remedy odrl:consequence <http://example.org/ns/derivedFrom>) .
+  ]) .
 
 <http://example.com/ActionShape> a sh:NodeShape ;
   sh:property [
@@ -566,9 +670,17 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:path [
       sh:alternativePath (odrl:or odrl:xone odrl:and odrl:andSequence)
     ] ;
+    sh:node <http://example.com/ConstraintListShape> ;
     sh:maxCount 1 ;
-    sh:minCount 1 ;
-    sh:node <http://example.com/ConstraintListShape>
+    sh:minCount 1
+  ], [
+    sh:path odrl:or
+  ], [
+    sh:path odrl:xone
+  ], [
+    sh:path odrl:and
+  ], [
+    sh:path odrl:andSequence
   ] .
 
 <http://example.com/AllowedConstraintValueShape> a sh:NodeShape ;
