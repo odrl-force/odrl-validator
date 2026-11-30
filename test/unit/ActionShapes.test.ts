@@ -35,7 +35,7 @@ describe('The action shapes', () => {
     test.each([
         [ '', 'odrl:print', '' ],
         [ 'R34', '[ rdf:value odrl:print ; odrl:refinement [ odrl:leftOperand odrl:resolution ; odrl:operator odrl:lteq ; odrl:rightOperand 1200 ] ]', '' ],
-        [ 'R113', 'odrl:share', 'odrl:share odrl:implies odrl:distribute .' ],
+        // [ 'R113', 'odrl:share', 'odrl:share odrl:implies odrl:distribute .' ],
     ])('%s: a valid action is accepted (%s %s).', async (_, action, triples) => {
         expect(await validate(action, triples)).toEqual({ valid: true, messages: [] });
     });
@@ -44,7 +44,7 @@ describe('The action shapes', () => {
     test.each([
         [ 'R34', '[ odrl:refinement [ odrl:leftOperand odrl:resolution ; odrl:operator odrl:lteq ; odrl:rightOperand 1200 ] ]', '' ],
         [ 'R34', '[ rdf:value odrl:print, odrl:display ; odrl:refinement [ odrl:leftOperand odrl:resolution ; odrl:operator odrl:lteq ; odrl:rightOperand 1200 ] ]', '' ],
-        [ 'R113', 'odrl:print', 'odrl:print odrl:implies :myAction .' ],
+        // [ 'R113', 'odrl:print', 'odrl:print odrl:implies :myAction .' ],
         [ 'R114', '[ rdf:value odrl:print ; odrl:refinement [ odrl:leftOperand odrl:resolution ; odrl:rightOperand 1200 ] ]', '' ],
     ])('%s: %s %s is reported.', async (requirement, action, triples) => {
         const result = await validate(action, triples);

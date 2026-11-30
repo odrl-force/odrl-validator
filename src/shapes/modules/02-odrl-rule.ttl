@@ -44,7 +44,7 @@
         sh:nodeKind sh:BlankNodeOrIRI ;
         sh:or (
             [ sh:node :ActionShape ]
-            [ sh:node :ActionWithRefinementShape ]
+            [ sh:nodeKind sh:BlankNode ]
         );
         sh:message "Action should be a supported action or a blank node with rdf:value and odrl:refinement." ;    
     ] ;
@@ -54,7 +54,7 @@
         sh:path odrl:action ;
         sh:or (
             [ sh:node :AllowedActionValueShape ]
-            [ sh:node :ActionWithRefinementShape ]
+            [ sh:nodeKind sh:BlankNode ]
         ) ;
         sh:message "Action is neither part of the ODRL Vocabulary nor typed as odrl:Action in a profile." ;
     ] ;
@@ -209,7 +209,7 @@
                 sh:or (
                     [ sh:node :AllowedActionValueShape ]
                     [ sh:nodeKind sh:Literal ]
-                    [ sh:node :ActionWithRefinementShape ]
+                    [ sh:nodeKind sh:BlankNode ]
                 ) ;
             ] ;
             sh:property [

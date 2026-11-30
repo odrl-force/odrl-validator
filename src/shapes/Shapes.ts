@@ -326,7 +326,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:or ([
       sh:node <http://example.com/ActionShape>
     ] [
-      sh:node <http://example.com/ActionWithRefinementShape>
+      sh:nodeKind sh:BlankNode
     ])
   ], [
     sh:message "Action is neither part of the ODRL Vocabulary nor typed as odrl:Action in a profile." ;
@@ -334,7 +334,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:or ([
       sh:node <http://example.com/AllowedActionValueShape>
     ] [
-      sh:node <http://example.com/ActionWithRefinementShape>
+      sh:nodeKind sh:BlankNode
     ]) ;
     sh:severity sh:Violation
   ], [
@@ -479,23 +479,6 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:message "Each implies value should be an Action." ;
     sh:path odrl:implies ;
     sh:node <http://example.com/AllowedActionValueShape>
-  ] .
-
-<http://example.com/ActionWithRefinementShape> a sh:NodeShape ;
-  sh:property [
-    sh:message "An action refinement must have one rdf:value." ;
-    sh:path rdf:value ;
-    sh:maxCount 1 ;
-    sh:minCount 1
-  ], [
-    sh:message "An action with refinement must have a valid refinement." ;
-    sh:path odrl:refinement ;
-    sh:minCount 1 ;
-    sh:or ([
-      sh:node <http://example.com/ConstraintShape>
-    ] [
-      sh:node <http://example.com/LogicalConstraintShape>
-    ])
   ] .
 
 <http://example.com/AllowedActionValueShape> a sh:NodeShape ;
@@ -751,7 +734,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
       ] [
         sh:nodeKind sh:Literal
       ] [
-        sh:node <http://example.com/ActionWithRefinementShape>
+        sh:nodeKind sh:BlankNode
       ])
     ], [
       sh:path ([
@@ -881,6 +864,31 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
       sh:hasValue rdf:nil
     ]
   ]) .
+
+<http://example.com/RefinedActionValueShape> a sh:NodeShape ;
+  sh:message "An action refinement must have one rdf:value." ;
+  sh:or ([
+    sh:nodeKind sh:IRI
+  ] [
+    sh:property [
+      sh:path rdf:value ;
+      sh:maxCount 1 ;
+      sh:minCount 1
+    ]
+  ]) ;
+  sh:targetObjectsOf odrl:action .
+
+<http://example.com/ActionRefinementShape> a sh:NodeShape ;
+  sh:property [
+    sh:message "An action with refinement must have a valid refinement." ;
+    sh:path odrl:refinement ;
+    sh:or ([
+      sh:node <http://example.com/ConstraintShape>
+    ] [
+      sh:node <http://example.com/LogicalConstraintShape>
+    ])
+  ] ;
+  sh:targetObjectsOf odrl:action .
 
 <http://example.com/AbsolutePositionOperatorShape> a sh:NodeShape ;
   sh:targetClass odrl:Constraint ;
