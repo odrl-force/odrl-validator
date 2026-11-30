@@ -245,12 +245,12 @@ describe('N2: The Type declaration of policy elements', () => {
 
         test('infers the logical constraint type from an operand property.', () => {
             const policy = [
-                quad(TEST.terms.constraint1, ODRL.terms.operand, TEST.terms.duty1),
+                quad(TEST.terms.constraint1, ODRL.terms.and, TEST.terms.duty1),
 
             ];
 
             const expected = new Store([
-                quad(TEST.terms.constraint1, ODRL.terms.operand, TEST.terms.duty1),
+                quad(TEST.terms.constraint1, ODRL.terms.and, TEST.terms.duty1),
                 quad(TEST.terms.constraint1, RDF.terms.type, ODRL.terms.LogicalConstraint)
             ])
             expect(inferConstraints(policy)).toBeRdfIsomorphic(expected);
@@ -329,6 +329,7 @@ describe('N3: The application of inheritance rules', () => {
         const policy = [
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
 
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
             quad(TEST.terms.policy2, ODRL.terms.permission, TEST.terms.permission1),
             quad(TEST.terms.permission1, ODRL.terms.assignee, TEST.terms.party1),
             quad(TEST.terms.permission1, ODRL.terms.assigner, TEST.terms.party2),
@@ -339,6 +340,7 @@ describe('N3: The application of inheritance rules', () => {
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.permission, TEST.terms.permission1),
 
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
             quad(TEST.terms.policy2, ODRL.terms.permission, TEST.terms.permission1),
             quad(TEST.terms.permission1, ODRL.terms.assignee, TEST.terms.party1),
             quad(TEST.terms.permission1, ODRL.terms.assigner, TEST.terms.party2),
@@ -354,12 +356,15 @@ describe('N3: The application of inheritance rules', () => {
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
 
             quad(TEST.terms.policy2, ODRL.terms.prohibition, TEST.terms.prohibition1),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
+
         ];
 
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.prohibition, TEST.terms.prohibition1),
 
             quad(TEST.terms.policy2, ODRL.terms.prohibition, TEST.terms.prohibition1),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ])
         expect(inheritPolicies(policy)).toBeRdfIsomorphic(expected);
     })
@@ -369,12 +374,14 @@ describe('N3: The application of inheritance rules', () => {
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
 
             quad(TEST.terms.policy2, ODRL.terms.obligation, TEST.terms.duty1),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ];
 
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.obligation, TEST.terms.duty1),
 
             quad(TEST.terms.policy2, ODRL.terms.obligation, TEST.terms.duty1),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ])
         expect(inheritPolicies(policy)).toBeRdfIsomorphic(expected);
     })
@@ -383,12 +390,14 @@ describe('N3: The application of inheritance rules', () => {
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
 
             quad(TEST.terms.policy2, ODRL.terms.profile, TEST.terms.alice),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ];
 
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.profile, TEST.terms.alice),
 
             quad(TEST.terms.policy2, ODRL.terms.profile, TEST.terms.alice),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ])
         expect(inheritPolicies(policy)).toBeRdfIsomorphic(expected);
     })
@@ -397,12 +406,14 @@ describe('N3: The application of inheritance rules', () => {
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
 
             quad(TEST.terms.policy2, ODRL.terms.conflict, ODRL.terms.prohibit),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ];
 
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.conflict, ODRL.terms.prohibit),
 
             quad(TEST.terms.policy2, ODRL.terms.conflict, ODRL.terms.prohibit),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ])
         expect(inheritPolicies(policy)).toBeRdfIsomorphic(expected);
     })
@@ -412,12 +423,14 @@ describe('N3: The application of inheritance rules', () => {
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
 
             quad(TEST.terms.policy2, ODRL.terms.assignee, TEST.terms.alice),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ];
 
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.assignee, TEST.terms.alice),
 
             quad(TEST.terms.policy2, ODRL.terms.assignee, TEST.terms.alice),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ])
         expect(inheritPolicies(policy)).toBeRdfIsomorphic(expected);
     })
@@ -426,12 +439,14 @@ describe('N3: The application of inheritance rules', () => {
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
 
             quad(TEST.terms.policy2, ODRL.terms.assigner, TEST.terms.alice),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ];
 
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.assigner, TEST.terms.alice),
 
             quad(TEST.terms.policy2, ODRL.terms.assigner, TEST.terms.alice),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ])
         expect(inheritPolicies(policy)).toBeRdfIsomorphic(expected);
     })
@@ -440,26 +455,29 @@ describe('N3: The application of inheritance rules', () => {
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
 
             quad(TEST.terms.policy2, ODRL.terms.target, TEST.terms.alice),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ];
 
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.target, TEST.terms.alice),
 
             quad(TEST.terms.policy2, ODRL.terms.target, TEST.terms.alice),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
         ])
         expect(inheritPolicies(policy)).toBeRdfIsomorphic(expected);
     })
 
-    test('throws an error if the inheritance is an external policy', () => {
+    test('does not inherit anything the object is not a policy.', () => {
         const policy = [
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
         ];
+        expect(inheritPolicies(policy)).toBeRdfIsomorphic(policy);
 
-        expect(() => inheritPolicies(policy)).toThrow("Policy <http://example.org/policy1> inherits from <http://example.org/policy2>, which is not defined in the input. Inheriting from external policies is not supported.");
     })
     test('throws an error if the inheritance is the same policy', () => {
         const policy = [
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy1),
+            quad(TEST.terms.policy1, RDF.terms.type, ODRL.terms.Policy),
         ];
 
         expect(() => inheritPolicies(policy)).toThrow("V24. No policy can inherit directly or indirectly from itself");
@@ -467,8 +485,12 @@ describe('N3: The application of inheritance rules', () => {
     test('throws an error if the inheritance circular', () => {
         const policy = [
             quad(TEST.terms.policy1, ODRL.terms.inheritFrom, TEST.terms.policy2),
+            quad(TEST.terms.policy1, RDF.terms.type, ODRL.terms.Policy),
+
             quad(TEST.terms.policy2, ODRL.terms.inheritFrom, TEST.terms.policy3),
-            quad(TEST.terms.policy3, ODRL.terms.inheritFrom, TEST.terms.policy1)
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
+            quad(TEST.terms.policy3, ODRL.terms.inheritFrom, TEST.terms.policy1),
+            quad(TEST.terms.policy3, RDF.terms.type, ODRL.terms.Policy),
         ];
 
         expect(() => inheritPolicies(policy)).toThrow("V24. No policy can inherit directly or indirectly from itself");
@@ -481,6 +503,9 @@ describe('N3: The application of inheritance rules', () => {
 
             quad(TEST.terms.policy2, ODRL.terms.target, TEST.terms.alice),
             quad(TEST.terms.policy3, ODRL.terms.assigner, TEST.terms.alice),
+            quad(TEST.terms.policy1, RDF.terms.type, ODRL.terms.Policy),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
+            quad(TEST.terms.policy3, RDF.terms.type, ODRL.terms.Policy),
         ];
         const expected = new Store([
             quad(TEST.terms.policy1, ODRL.terms.target, TEST.terms.alice),
@@ -490,6 +515,10 @@ describe('N3: The application of inheritance rules', () => {
             quad(TEST.terms.policy2, ODRL.terms.assigner, TEST.terms.alice),
 
             quad(TEST.terms.policy3, ODRL.terms.assigner, TEST.terms.alice),
+
+            quad(TEST.terms.policy1, RDF.terms.type, ODRL.terms.Policy),
+            quad(TEST.terms.policy2, RDF.terms.type, ODRL.terms.Policy),
+            quad(TEST.terms.policy3, RDF.terms.type, ODRL.terms.Policy),
 
         ])
         expect(inheritPolicies(policy)).toBeRdfIsomorphic(expected);
