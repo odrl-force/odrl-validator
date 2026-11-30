@@ -293,6 +293,43 @@ function addFunctionsAndRelations(shape: Quad[], profile: Store): Quad[] {
 }
 
 /**
+ * Appends `[ sh:class cls ]` to the `sh:or` list starting at `head`, unless the list already has an option with `sh:class cls`.
+ */
+function appendClassOption(quads: Quad[], head: Term, cls: NamedNode): Quad[] {
+  const store = new Store(quads);
+  for (let node = head; !node.equals(RDF.terms.nil); node = store.getObjects(node as Quad_Subject, RDF.terms.rest, null)[0]) {
+    const option = store.getObjects(node as Quad_Subject, RDF.terms.first, null)[0];
+    if (store.countQuads(option as Quad_Subject, SH.terms.class, cls, null) > 0) {
+      return quads;
+    }
+  }
+  const option = blankNode();
+  return [ ...appendToList(quads, head, option), quad(option, SH.terms.class, cls) ];
+}
+
+/**
+ * The head of the `sh:or` list in the property shape `shape sh:property [ sh:path path ; sh:not [ sh:or ( ... ) ] ]`,
+ * e.g. the rule classes R108 forbids for `odrl:permission`.
+ *
+ * @throws Error - If `shape` has no such property shape.
+ */
+function disjointRuleList(quads: Quad[], shape: NamedNode, path: NamedNode): Term {
+  const store = new Store(quads);
+  for (const property of store.getObjects(shape, SH.terms.property, null)) {
+    if (store.countQuads(property as Quad_Subject, SH.terms.path, path, null) === 0) {
+      continue;
+    }
+    for (const not of store.getObjects(property as Quad_Subject, SH.terms.not, null)) {
+      const list = store.getObjects(not as Quad_Subject, SH.terms.or, null)[0];
+      if (list) {
+        return list;
+      }
+    }
+  }
+  throw new Error(`No sh:not [ sh:or ( ... ) ] found for ${shape.value} with sh:path ${path.value}.`);
+}
+
+/**
  * The shape generated for a profile rule class.
  * It lives in its own namespace and contains the full IRI of the class, so it can never overlap
  * with a handcrafted shape or with the shape of a same-named class from another profile.
@@ -311,7 +348,16 @@ function ruleShapeFor(ruleClass: NamedNode): NamedNode {
  * 3. for each property `p:myRule` relating a policy to it (see {@link policyPropertiesFor}),
  *    `:PolicyShape sh:targetSubjectsOf p:myRule ; sh:property [ sh:path p:myRule ; sh:node <myRuleShape> ]`;
  * 4. if there is such a property, `<myRuleShape>` requires that at least one node references the rule
- *    through it (see {@link incomingReferenceCheck}).
+ *    through it (see {@link incomingReferenceCheck});
+ * 5. `[ sh:class p:MyRule ]` is appended to the `sh:or` of `:RuleShape`, so a rule may be typed `p:MyRule`
+ *    instead of `odrl:Permission`, `odrl:Prohibition` or `odrl:Duty`;
+ * 6. `p:MyRule` is added to the `sh:not [ sh:or ( ... ) ]` lists of `odrl:permission` (R108), `odrl:obligation` (R109)
+ *    and `odrl:prohibition` (R110) on `:PolicyShape`, so e.g. a `p:MyRule` used as a permission is reported.
+ *
+ * Unfortunately, step 6 only works for the profiles a policy declares: when ODRL policies are combined, there is
+ * no cached list of the rule classes and rule relations of all the different profiles.
+ *
+ * @throws Error - If the profile has rule classes and `shape` lacks the `sh:or` of `:RuleShape` or one of the R108-R110 lists.
  */
 function addRuleTypes(shape: Quad[], profile: Store): Quad[] {
   const added: Quad[] = [];
@@ -361,7 +407,21 @@ function addRuleTypes(shape: Quad[], profile: Store): Quad[] {
     }
 
   }
-  return [ ...shape, ...added ];
+
+  let result = [ ...shape, ...added ];
+  if (ruleClasses.length > 0) {
+    const ruleTypes = findInList(result, SHAPE.terms.RuleShape, undefined, SH.terms.or);
+    for (const ruleClass of ruleClasses) {
+      result = appendClassOption(result, ruleTypes, ruleClass);
+    }
+    for (const relation of [ ODRL.terms.permission, ODRL.terms.obligation, ODRL.terms.prohibition ]) {
+      const disjoint = disjointRuleList(result, SHAPE.terms.PolicyShape, relation);
+      for (const ruleClass of ruleClasses) {
+        result = appendClassOption(result, disjoint, ruleClass);
+      }
+    }
+  }
+  return result;
 }
 
 /**
