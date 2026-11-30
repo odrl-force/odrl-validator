@@ -337,9 +337,9 @@ ex:myDeeperRole rdfs:subPropertyOf ex:myFunctionRole .
             .map((term): string => `${name} ${term.value.replace(EX, 'ex:')}`)))
         .sort();
     for (const shape of [ 'RuleShape', 'PolicyShape' ]) {
-      expect(constraints(shape, 'myFunctionRole')).toEqual([ 'node ex:PartyValueShape' ]);
-      expect(constraints(shape, 'myDeeperRole')).toEqual([ 'node ex:PartyValueShape' ]);
-      expect(constraints(shape, 'summary')).toEqual([ 'maxCount 1', 'node ex:AssetValueShape' ]);
+      expect(constraints(shape, 'myFunctionRole')).toEqual([ 'node ex:PartyShape' ]);
+      expect(constraints(shape, 'myDeeperRole')).toEqual([ 'node ex:PartyShape' ]);
+      expect(constraints(shape, 'summary')).toEqual([ 'maxCount 1', 'node ex:AssetShape' ]);
     }
   });
 

@@ -81,8 +81,11 @@ describe('The rule shapes', () => {
         [ 'R12', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action "use" ; odrl:target :asset1 .' ],
         [ 'R13', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action :myAction ; odrl:target :asset1 .' ],
         [ 'R15', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset2 . :asset2 a odrl:Asset ; odrl:uid "asset2" .' ],
+        [ 'R16', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target "asset1" .' ],
         [ 'R18', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:assignee :carol . :carol a odrl:Party ; odrl:uid "carol" .' ],
+        [ 'R19', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:assignee "carol" .' ],
         [ 'R21', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:assigner :carol . :carol a odrl:Party ; odrl:uid "carol" .' ],
+        [ 'R22', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:assigner "carol" .' ],
         [ 'R23', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:constraint [ odrl:leftOperand odrl:count ; odrl:rightOperand 5 ] .' ],
         [ 'R24', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:constraint [ odrl:leftOperand :myOperand ; odrl:operator odrl:eq ; odrl:rightOperand 5 ] .' ],
         [ 'R25', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use .' ],
@@ -107,11 +110,8 @@ describe('The rule shapes', () => {
     // [requirement, policy with a warning]
     test.each([
         [ 'R16', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset2 .' ],
-        [ 'R16', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target "asset1" .' ],
         [ 'R19', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:assignee :carol .' ],
-        [ 'R19', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:assignee "carol" .' ],
         [ 'R22', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:assigner :carol .' ],
-        [ 'R22', ':policy1 a odrl:Set ; odrl:permission :rule1 . :rule1 a odrl:Permission ; odrl:action odrl:use ; odrl:target :asset1 ; odrl:assigner "carol" .' ],
     ])('%s: %s is reported as a warning.', async (requirement, triples) => {
         const result = await validate(triples);
 

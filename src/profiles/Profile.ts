@@ -14,8 +14,8 @@ const SHAPE = createVocabulary(SHAPE_NAMESPACE,
   'AllowedConstraintValueShape',
   'ConflictStrategyShape',
   'LogicalConstraintShape',
-  'AssetValueShape',
-  'PartyValueShape',
+  'AssetShape',
+  'PartyShape',
   'PolicyShape',
   'RuleShape');
 
@@ -251,8 +251,8 @@ function addOperandSubproperties(shape: Quad[], profile: Store): Quad[] {
  * Supports the profile's own party functions and asset relations: its subproperties (transitively)
  * of `odrl:function` and `odrl:relation`. For each such property `p`, `:RuleShape` and `:PolicyShape` get
  *
- * - for a function: `sh:property [ sh:path p ; sh:node :PartyValueShape ]` (any number of values);
- * - for a relation: `sh:property [ sh:path p ; sh:node :AssetValueShape ]` and `sh:property [ sh:path p ; sh:maxCount 1 ]`.
+ * - for a function: `sh:property [ sh:path p ; sh:node :PartyShape ]` (any number of values);
+ * - for a relation: `sh:property [ sh:path p ; sh:node :AssetShape ]` and `sh:property [ sh:path p ; sh:maxCount 1 ]`.
  *
  * Declaring `p` as a path is also what allows it on these closed shapes.
  * A shape that already has a property shape with path `p` is skipped, so applying a profile twice adds nothing.
@@ -261,8 +261,8 @@ function addFunctionsAndRelations(shape: Quad[], profile: Store): Quad[] {
   const shapeStore = new Store(shape);
   const added: Quad[] = [];
   for (const [ root, valueShape, maxOne ] of [
-    [ ODRL.terms.function, SHAPE.terms.PartyValueShape, false ],
-    [ ODRL.terms.relation, SHAPE.terms.AssetValueShape, true ],
+    [ ODRL.terms.function, SHAPE.terms.PartyShape, false ],
+    [ ODRL.terms.relation, SHAPE.terms.AssetShape, true ],
   ] as const) {
     for (const property of descendantsOf(profile, root, RDFS.terms.subPropertyOf)) {
       for (const [ target, name ] of [ [ SHAPE.terms.RuleShape, 'Rule' ], [ SHAPE.terms.PolicyShape, 'Policy' ] ] as const) {

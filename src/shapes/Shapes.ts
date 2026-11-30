@@ -21,43 +21,43 @@ export const SHAPES: string = `@prefix dct: <http://purl.org/dc/terms/> .
     sh:qualifiedMinCount 1
   ], [
     sh:path odrl:attributedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:attributingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:compensatedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:compensatingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:consentedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:consentingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:contractedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:contractingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:informedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:informingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:trackedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:trackingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:output ;
-    sh:node <http://example.com/AssetValueShape>
+    sh:node <http://example.com/AssetShape>
   ], [
     sh:message "A Policy may have at most one output." ;
     sh:path odrl:output ;
@@ -146,21 +146,85 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
 <http://example.com/DcTermsClosedList> rdf:first dct:abstract ;
   rdf:rest (dct:accessRights dct:accrualMethod dct:accrualPeriodicity dct:accrualPolicy dct:alternative dct:audience dct:available dct:bibliographicCitation dct:conformsTo dct:contributor dct:coverage dct:created dct:creator dct:date dct:dateAccepted dct:dateCopyrighted dct:dateSubmitted dct:description dct:educationLevel dct:extent dct:format dct:hasFormat dct:hasPart dct:hasVersion dct:identifier dct:instructionalMethod dct:isFormatOf dct:isPartOf dct:isReferencedBy dct:isReplacedBy dct:isRequiredBy dct:isVersionOf dct:issued dct:language dct:license dct:mediator dct:medium dct:modified dct:provenance dct:publisher dct:references dct:relation dct:replaces dct:requires dct:rights dct:rightsHolder dct:source dct:spatial dct:subject dct:tableOfContents dct:temporal dct:title dct:type dct:valid) .
 
-<http://example.com/PartyValueShape> a sh:NodeShape ;
-  sh:message "A party function should refer to a supported party or a blank node with rdf:value." ;
-  sh:or ([
+<http://example.com/PartyShape> a sh:NodeShape ;
+  sh:targetClass odrl:Party, odrl:PartyCollection ;
+  sh:nodeKind sh:BlankNodeOrIRI ;
+  sh:message "A party must be an IRI or a blank node." ;
+  sh:property [
+    sh:nodeKind sh:IRI ;
+    sh:message "A Party may have one uid, and it must be an IRI." ;
+    sh:path odrl:uid ;
+    sh:maxCount 1
+  ], [
+    sh:message "partOf should point to an PartyCollection." ;
+    sh:path odrl:partOf ;
     sh:node <http://example.com/PartyShape>
-  ] [
-    sh:node <http://example.com/PartyCollectionShape>
-  ]) .
+  ], [
+    sh:message "A Party must be partOf a PartyCollection, not an Asset or AssetCollection." ;
+    sh:path odrl:partOf ;
+    sh:not [
+      sh:or ([
+        sh:class odrl:Asset
+      ] [
+        sh:class odrl:AssetCollection
+      ])
+    ]
+  ], [
+    sh:nodeKind sh:IRI ;
+    sh:message "A PartyCollection may have one source, and it must be an IRI." ;
+    sh:path odrl:source ;
+    sh:maxCount 1
+  ], [
+    sh:message "Each PartyCollection refinement must be a Constraint or LogicalConstraint." ;
+    sh:path odrl:refinement ;
+    sh:or ([
+      sh:node <http://example.com/ConstraintShape>
+    ] [
+      sh:node <http://example.com/LogicalConstraintShape>
+    ])
+  ] .
 
-<http://example.com/AssetValueShape> a sh:NodeShape ;
-  sh:message "An asset relation should refer to a supported asset or a blank node with rdf:value." ;
-  sh:or ([
+<http://example.com/AssetShape> a sh:NodeShape ;
+  sh:targetClass odrl:Asset, odrl:AssetCollection ;
+  sh:nodeKind sh:BlankNodeOrIRI ;
+  sh:message "An asset must be an IRI or a blank node." ;
+  sh:property [
+    sh:nodeKind sh:IRI ;
+    sh:message "An Asset may have one uid, and it must be an IRI." ;
+    sh:path odrl:uid ;
+    sh:maxCount 1
+  ], [
+    sh:message "partOf should point to an AssetCollection." ;
+    sh:path odrl:partOf ;
     sh:node <http://example.com/AssetShape>
-  ] [
-    sh:node <http://example.com/AssetCollectionShape>
-  ]) .
+  ], [
+    sh:message "An Asset must be partOf an AssetCollection, not a Party or PartyCollection." ;
+    sh:path odrl:partOf ;
+    sh:not [
+      sh:or ([
+        sh:class odrl:Party
+      ] [
+        sh:class odrl:PartyCollection
+      ])
+    ]
+  ], [
+    sh:nodeKind sh:IRI ;
+    sh:message "hasPolicy must point to a Policy IRI." ;
+    sh:path odrl:hasPolicy
+  ], [
+    sh:nodeKind sh:IRI ;
+    sh:message "An AssetCollection may have one source, and it must be an IRI." ;
+    sh:path odrl:source ;
+    sh:maxCount 1
+  ], [
+    sh:message "Each AssetCollection refinement must be a Constraint or LogicalConstraint." ;
+    sh:path odrl:refinement ;
+    sh:or ([
+      sh:node <http://example.com/ConstraintShape>
+    ] [
+      sh:node <http://example.com/LogicalConstraintShape>
+    ])
+  ] .
 
 <http://example.com/PermissionShape> a sh:NodeShape ;
   sh:targetClass odrl:Permission ;
@@ -348,11 +412,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
   ], [
     sh:message "Target should be a supported asset or a blank node with rdf:value." ;
     sh:path odrl:target ;
-    sh:or ([
-      sh:node <http://example.com/AssetShape>
-    ] [
-      sh:node <http://example.com/AssetCollectionShape>
-    ])
+    sh:node <http://example.com/AssetShape>
   ], [
     sh:message "Target should be a Asset or AssetCollection." ;
     sh:path odrl:target ;
@@ -369,11 +429,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
   ], [
     sh:message "Assignee should be a supported party or a blank node with rdf:value." ;
     sh:path odrl:assignee ;
-    sh:or ([
-      sh:node <http://example.com/PartyShape>
-    ] [
-      sh:node <http://example.com/PartyCollectionShape>
-    ])
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:message "The assignee should be a Party or PartyCollection." ;
     sh:path odrl:assignee ;
@@ -390,11 +446,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
   ], [
     sh:message "Assigner should be a supported party or a blank node with rdf:value." ;
     sh:path odrl:assigner ;
-    sh:or ([
-      sh:node <http://example.com/PartyShape>
-    ] [
-      sh:node <http://example.com/PartyCollectionShape>
-    ])
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:message "The assigner should be a Party or PartyCollection." ;
     sh:path odrl:assigner ;
@@ -406,43 +458,43 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:severity sh:Warning
   ], [
     sh:path odrl:attributedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:attributingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:compensatedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:compensatingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:consentedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:consentingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:contractedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:contractingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:informedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:informingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:trackedParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:trackingParty ;
-    sh:node <http://example.com/PartyValueShape>
+    sh:node <http://example.com/PartyShape>
   ], [
     sh:path odrl:output ;
-    sh:node <http://example.com/AssetValueShape>
+    sh:node <http://example.com/AssetShape>
   ], [
     sh:message "A Rule may have at most one output." ;
     sh:path odrl:output ;
@@ -489,90 +541,6 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:class odrl:Action
   ]) ;
   sh:severity sh:Violation .
-
-<http://example.com/AssetShape> a sh:NodeShape ;
-  sh:targetClass odrl:Asset ;
-  sh:property [
-    sh:nodeKind sh:IRI ;
-    sh:message "An Asset may have one uid, and it must be an IRI." ;
-    sh:path odrl:uid ;
-    sh:maxCount 1
-  ], [
-    sh:message "partOf should point to an AssetCollection." ;
-    sh:path odrl:partOf ;
-    sh:node <http://example.com/AssetCollectionShape>
-  ], [
-    sh:message "An Asset must be partOf an AssetCollection, not a Party or PartyCollection." ;
-    sh:path odrl:partOf ;
-    sh:not [
-      sh:or ([
-        sh:class odrl:Party
-      ] [
-        sh:class odrl:PartyCollection
-      ])
-    ]
-  ], [
-    sh:nodeKind sh:IRI ;
-    sh:message "hasPolicy must point to a Policy IRI." ;
-    sh:path odrl:hasPolicy
-  ] .
-
-<http://example.com/AssetCollectionShape> a sh:NodeShape ;
-  sh:targetClass odrl:AssetCollection ;
-  sh:property [
-    sh:nodeKind sh:IRI ;
-    sh:message "An AssetCollection may have one source, and it must be an IRI." ;
-    sh:path odrl:source ;
-    sh:maxCount 1
-  ], [
-    sh:message "Each AssetCollection refinement must be a Constraint or LogicalConstraint." ;
-    sh:path odrl:refinement ;
-    sh:or ([
-      sh:node <http://example.com/ConstraintShape>
-    ] [
-      sh:node <http://example.com/LogicalConstraintShape>
-    ])
-  ] .
-
-<http://example.com/PartyShape> a sh:NodeShape ;
-  sh:targetClass odrl:Party ;
-  sh:property [
-    sh:nodeKind sh:IRI ;
-    sh:message "A Party may have one uid, and it must be an IRI." ;
-    sh:path odrl:uid ;
-    sh:maxCount 1
-  ], [
-    sh:message "partOf should point to an PartyCollection." ;
-    sh:path odrl:partOf ;
-    sh:node <http://example.com/PartyCollectionShape>
-  ], [
-    sh:message "A Party must be partOf a PartyCollection, not an Asset or AssetCollection." ;
-    sh:path odrl:partOf ;
-    sh:not [
-      sh:or ([
-        sh:class odrl:Asset
-      ] [
-        sh:class odrl:AssetCollection
-      ])
-    ]
-  ] .
-
-<http://example.com/PartyCollectionShape> a sh:NodeShape ;
-  sh:targetClass odrl:PartyCollection ;
-  sh:property [
-    sh:nodeKind sh:IRI ;
-    sh:message "A PartyCollection may have one source, and it must be an IRI." ;
-    sh:path odrl:source ;
-    sh:maxCount 1
-  ], [
-    sh:message "Each PartyCollection refinement must be a Constraint or LogicalConstraint." ;
-    sh:path odrl:refinement ;
-    sh:or ([
-      sh:node <http://example.com/ConstraintShape>
-    ] [
-      sh:node <http://example.com/LogicalConstraintShape>
-    ])
-  ] .
 
 <http://example.com/ConstraintShape> a sh:NodeShape ;
   sh:targetClass odrl:Constraint ;
