@@ -289,13 +289,25 @@ export class ODRLValidator implements IODRLValidator {
         return validator;
     }
 
-    /** Flattens a SHACL result with its nested results into one result per message. */
+    /**
+     * Flattens a SHACL result with its nested results into one result per message.
+     * The nested results give the reason, e.g. the uid of the asset for the target of a rule.
+     * The result itself is kept when its shape has its own message (e.g. R15) and a nested result is a violation,
+     * else it is replaced by the nested ones (a nested warning must not turn into a violation).
+     */
     private parseResult(result: any): ValidationResult[] {
         const nested = (result.results ?? []).filter((r: any) => r.shape?.message?.length > 0 || r.results?.length > 0);
         if (nested.length > 0) {
-            return nested.flatMap((r: any) => this.parseResult(r));
+            const nestedResults = nested.flatMap((r: any) => this.parseResult(r));
+            const keepOwn = result.shape?.message?.length > 0
+                && nestedResults.some((r: ValidationResult) => r.severity === SH.Violation);
+            return [ ...(keepOwn ? this.ownResults(result) : []), ...nestedResults ];
         };
+        return this.ownResults(result);
+    }
 
+    /** The result for the messages of the result itself, without its nested results. */
+    private ownResults(result: any): ValidationResult[] {
         const messages =
             result.message?.map((m: any) => m.value)
             ?? result._message?.()?.map((m: any) => m.value)

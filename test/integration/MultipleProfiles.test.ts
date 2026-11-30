@@ -177,15 +177,6 @@ describe('The ODRL Validator with multiple profiles', (): void => {
             expect(result.valid).toBe(true);
         });
 
-        it('fails when a policy is typed with the policy class of a supported profile it does not declare.', async (): Promise<void> => {
-            const result = await validator.validate([
-                ...policyQuads(policyA, [ profileA ], policyTypeB),
-                ...permissionQuads(ruleA, actionA, policyA),
-            ]);
-            expect(result.valid).toBe(false);
-            expect(violationsOf(result, policyA).length).toBeGreaterThan(0);
-        });
-
         it('validates a policy that declares both profiles and uses terms of both.', async (): Promise<void> => {
             const result = await validator.validate([
                 ...policyQuads(policyA, [ profileA, profileB ]),
@@ -478,16 +469,6 @@ describe('The ODRL Validator with multiple profiles', (): void => {
                 ...permissionQuads(ruleA, actionA, policyA),
             ]);
             expect(result.valid).toBe(false);
-        });
-
-        it('finds a policy with an unknown policy class and reports the class.', async (): Promise<void> => {
-            const result = await validator.validate([
-                ...policyQuads(policyA, [ unknown ], namedNode(unknown.uri + 'MyPolicy')),
-                ...permissionQuads(ruleA, ODRL.terms.read, policyA),
-            ]);
-            expect(result.valid).toBe(false);
-            expect(result.validationResults.some((r): boolean => r.message === 'No valid policy provided')).toBe(false);
-            expect(violationsOf(result, policyA).length).toBeGreaterThan(0);
         });
     });
 

@@ -1,4 +1,4 @@
-import type { NamedNode, Quad, Term } from '@rdfjs/types';
+import type { NamedNode, Quad, Quad_Subject, Term } from '@rdfjs/types';
 import { DataFactory, Store } from 'n3';
 import { createVocabulary } from 'rdf-vocabulary';
 import { ODRL, RDF, RDFS, SH, XSD } from '../util/Vocabulary';
@@ -14,6 +14,8 @@ const SHAPE = createVocabulary(SHAPE_NAMESPACE,
   'AllowedConstraintValueShape',
   'ConflictStrategyShape',
   'LogicalConstraintShape',
+  'AssetShape',
+  'PartyShape',
   'PolicyShape',
   'RuleShape');
 
@@ -217,7 +219,8 @@ function addSubclassTargets(shape: Quad[], profile: Store): Quad[] {
  * like `odrl:and`, `odrl:or`, `odrl:xone` and `odrl:andSequence`. For each subproperty `p`:
  *
  * - `:LogicalConstraintShape sh:targetSubjectsOf p` is added;
- * - `p` is appended to the `sh:alternativePath` list of the shape.
+ * - `p` is appended to the `sh:alternativePath` list of the shape;
+ * - `:LogicalConstraintShape sh:property [ sh:path p ]` is added (unless present), so the closed shape allows `p`.
  *
  * @throws Error - If the profile has operand subproperties and the shape has no `sh:alternativePath` list.
  */
@@ -232,8 +235,98 @@ function addOperandSubproperties(shape: Quad[], profile: Store): Quad[] {
   for (const operand of operands) {
     result = appendToList(result, head, operand);
     result = [ ...result, quad(logicalShape, SH.terms.targetSubjectsOf, operand) ];
+    // Allows the operand on the closed shape: sh:closed does not cover the sh:alternativePath, unfortunately.
+    const store = new Store(result);
+    const hasPath = store.getObjects(logicalShape, SH.terms.property, null)
+      .some((property): boolean => store.countQuads(property as Quad_Subject, SH.terms.path, operand, null) > 0);
+    if (!hasPath) {
+      const property = blankNode();
+      result = [ ...result, quad(logicalShape, SH.terms.property, property), quad(property, SH.terms.path, operand) ];
+    }
   }
   return result;
+}
+
+/**
+ * Supports the profile's own party functions and asset relations: its subproperties (transitively)
+ * of `odrl:function` and `odrl:relation`. For each such property `p`, `:RuleShape` and `:PolicyShape` get
+ *
+ * - for a function: `sh:property [ sh:path p ; sh:node :PartyShape ]` (any number of values);
+ * - for a relation: `sh:property [ sh:path p ; sh:node :AssetShape ]` and `sh:property [ sh:path p ; sh:maxCount 1 ]`.
+ *
+ * Declaring `p` as a path is also what allows it on these closed shapes.
+ * A shape that already has a property shape with path `p` is skipped, so applying a profile twice adds nothing.
+ */
+function addFunctionsAndRelations(shape: Quad[], profile: Store): Quad[] {
+  const shapeStore = new Store(shape);
+  const added: Quad[] = [];
+  for (const [ root, valueShape, maxOne ] of [
+    [ ODRL.terms.function, SHAPE.terms.PartyShape, false ],
+    [ ODRL.terms.relation, SHAPE.terms.AssetShape, true ],
+  ] as const) {
+    for (const property of descendantsOf(profile, root, RDFS.terms.subPropertyOf)) {
+      for (const [ target, name ] of [ [ SHAPE.terms.RuleShape, 'Rule' ], [ SHAPE.terms.PolicyShape, 'Policy' ] ] as const) {
+        const hasPath = shapeStore.getObjects(target, SH.terms.property, null)
+          .some((existing): boolean => shapeStore.countQuads(existing as Quad_Subject, SH.terms.path, property, null) > 0);
+        if (hasPath) {
+          continue;
+        }
+        const value = blankNode();
+        added.push(
+          quad(target, SH.terms.property, value),
+          quad(value, SH.terms.path, property),
+          quad(value, SH.terms.node, valueShape),
+        );
+        if (maxOne) {
+          const count = blankNode();
+          added.push(
+            quad(target, SH.terms.property, count),
+            quad(count, SH.terms.path, property),
+            quad(count, SH.terms.maxCount, literal('1', XSD.terms.integer)),
+            quad(count, SH.terms.message, literal(`A ${name} may have at most one ${property.value}.`)),
+          );
+        }
+      }
+    }
+  }
+  return [ ...shape, ...added ];
+}
+
+/**
+ * Appends `[ sh:class cls ]` to the `sh:or` list starting at `head`, unless the list already has an option with `sh:class cls`.
+ */
+function appendClassOption(quads: Quad[], head: Term, cls: NamedNode): Quad[] {
+  const store = new Store(quads);
+  for (let node = head; !node.equals(RDF.terms.nil); node = store.getObjects(node as Quad_Subject, RDF.terms.rest, null)[0]) {
+    const option = store.getObjects(node as Quad_Subject, RDF.terms.first, null)[0];
+    if (store.countQuads(option as Quad_Subject, SH.terms.class, cls, null) > 0) {
+      return quads;
+    }
+  }
+  const option = blankNode();
+  return [ ...appendToList(quads, head, option), quad(option, SH.terms.class, cls) ];
+}
+
+/**
+ * The head of the `sh:or` list in the property shape `shape sh:property [ sh:path path ; sh:not [ sh:or ( ... ) ] ]`,
+ * e.g. the rule classes R108 forbids for `odrl:permission`.
+ *
+ * @throws Error - If `shape` has no such property shape.
+ */
+function disjointRuleList(quads: Quad[], shape: NamedNode, path: NamedNode): Term {
+  const store = new Store(quads);
+  for (const property of store.getObjects(shape, SH.terms.property, null)) {
+    if (store.countQuads(property as Quad_Subject, SH.terms.path, path, null) === 0) {
+      continue;
+    }
+    for (const not of store.getObjects(property as Quad_Subject, SH.terms.not, null)) {
+      const list = store.getObjects(not as Quad_Subject, SH.terms.or, null)[0];
+      if (list) {
+        return list;
+      }
+    }
+  }
+  throw new Error(`No sh:not [ sh:or ( ... ) ] found for ${shape.value} with sh:path ${path.value}.`);
 }
 
 /**
@@ -255,7 +348,16 @@ function ruleShapeFor(ruleClass: NamedNode): NamedNode {
  * 3. for each property `p:myRule` relating a policy to it (see {@link policyPropertiesFor}),
  *    `:PolicyShape sh:targetSubjectsOf p:myRule ; sh:property [ sh:path p:myRule ; sh:node <myRuleShape> ]`;
  * 4. if there is such a property, `<myRuleShape>` requires that at least one node references the rule
- *    through it (see {@link incomingReferenceCheck}).
+ *    through it (see {@link incomingReferenceCheck});
+ * 5. `[ sh:class p:MyRule ]` is appended to the `sh:or` of `:RuleShape`, so a rule may be typed `p:MyRule`
+ *    instead of `odrl:Permission`, `odrl:Prohibition` or `odrl:Duty`;
+ * 6. `p:MyRule` is added to the `sh:not [ sh:or ( ... ) ]` lists of `odrl:permission` (R108), `odrl:obligation` (R109)
+ *    and `odrl:prohibition` (R110) on `:PolicyShape`, so e.g. a `p:MyRule` used as a permission is reported.
+ *
+ * Unfortunately, step 6 only works for the profiles a policy declares: when ODRL policies are combined, there is
+ * no cached list of the rule classes and rule relations of all the different profiles.
+ *
+ * @throws Error - If the profile has rule classes and `shape` lacks the `sh:or` of `:RuleShape` or one of the R108-R110 lists.
  */
 function addRuleTypes(shape: Quad[], profile: Store): Quad[] {
   const added: Quad[] = [];
@@ -305,7 +407,21 @@ function addRuleTypes(shape: Quad[], profile: Store): Quad[] {
     }
 
   }
-  return [ ...shape, ...added ];
+
+  let result = [ ...shape, ...added ];
+  if (ruleClasses.length > 0) {
+    const ruleTypes = findInList(result, SHAPE.terms.RuleShape, undefined, SH.terms.or);
+    for (const ruleClass of ruleClasses) {
+      result = appendClassOption(result, ruleTypes, ruleClass);
+    }
+    for (const relation of [ ODRL.terms.permission, ODRL.terms.obligation, ODRL.terms.prohibition ]) {
+      const disjoint = disjointRuleList(result, SHAPE.terms.PolicyShape, relation);
+      for (const ruleClass of ruleClasses) {
+        result = appendClassOption(result, disjoint, ruleClass);
+      }
+    }
+  }
+  return result;
 }
 
 /**
@@ -333,6 +449,7 @@ export function addProfileToShape(shape: Quad[], profile: Quad[]): Quad[] {
   result = addAllowedValues(result, profileStore);
   result = addSubclassTargets(result, profileStore);
   result = addOperandSubproperties(result, profileStore);
+  result = addFunctionsAndRelations(result, profileStore);
   result = addRuleTypes(result, profileStore);
 
   // A store is a set: this drops quads that were already there or were added twice.
