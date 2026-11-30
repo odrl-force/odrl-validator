@@ -5,6 +5,7 @@
 :ConstraintShape a sh:NodeShape ;
     sh:targetClass odrl:Constraint ;
     sh:closed true;
+    sh:ignoredProperties :DcTermsClosedList ;
 
     sh:property [
         sh:path rdf:type ;
@@ -148,6 +149,7 @@
     sh:targetSubjectsOf odrl:andSequence ;
 
     sh:closed true;
+    sh:ignoredProperties :DcTermsClosedList ;
     sh:property [
         sh:path rdf:type ;
         sh:hasValue odrl:LogicalConstraint ;

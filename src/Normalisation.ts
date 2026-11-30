@@ -67,7 +67,7 @@ export function inferPolicy(quads:Quad[]):Quad[] {
         ODRL.terms.prohibition,
         ODRL.terms.obligation,
         ODRL.terms.profile,
-        ODRL.terms.inheritFrom,
+        ODRL.terms.inheritFrom
     ];
 
     for (const relation of policyRelations) {
@@ -155,10 +155,12 @@ export function internalization(quads: Quad[]):Quad[]  {
 /**
  * Application of inheritance rules (`odrl:inheritFrom`).
  * A child policy receives the policy-level properties of all its (direct and indirect) parents,
- * after which all `odrl:inheritFrom` triples are removed.
+ * after which those `odrl:inheritFrom` triples are removed.
  *
- * Throws when a policy inherits from a policy that is not part of the input (external policies are not supported)
- * or when a policy inherits directly or indirectly from itself.
+ * Only parents typed `odrl:Policy` (see N2) are inherited from.
+ * Any other `odrl:inheritFrom` triple is left untouched, so the SHACL validation reports it.
+ *
+ * Throws when a policy inherits directly or indirectly from itself.
  * Conflicting `odrl:conflict` values between parent and child are left to the SHACL validation.
  */
 export function inheritPolicies(quads: Quad[]): Quad[] {
@@ -175,14 +177,13 @@ export function inheritPolicies(quads: Quad[]): Quad[] {
         ODRL.terms.target,
     ];
 
-    const inheritQuads = store.getQuads(null, ODRL.terms.inheritFrom, null, null);
+    // Inheritance from anything that is not a policy is left for the SHACL validation (R06).
+    const inheritQuads = store.getQuads(null, ODRL.terms.inheritFrom, null, null)
+        .filter(({ object }) => store.countQuads(object, RDF.terms.type, ODRL.terms.Policy, null) > 0);
 
     // Map each child policy to its parent policies.
     const parentsOf: DependencyGraph = new Map();
     for (const { subject, object } of inheritQuads) {
-        if (store.countQuads(object, null, null, null) === 0) {
-            throw new Error(`Policy <${subject.value}> inherits from <${object.value}>, which is not defined in the input. Inheriting from external policies is not supported.`);
-        }
         const entry = parentsOf.get(subject.value) ?? { node: subject, dependsOn: [] as Term[] };
         entry.dependsOn.push(object);
         parentsOf.set(subject.value, entry);

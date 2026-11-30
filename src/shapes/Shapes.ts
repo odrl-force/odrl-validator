@@ -127,7 +127,7 @@ export const SHAPES: string = `@prefix dct: <http://purl.org/dc/terms/> .
     sh:path odrl:conflict ;
     sh:maxCount 1
   ] ;
-  sh:ignoredProperties (dct:abstract dct:accessRights dct:accrualMethod dct:accrualPeriodicity dct:accrualPolicy dct:alternative dct:audience dct:available dct:bibliographicCitation dct:conformsTo dct:contributor dct:coverage dct:created dct:creator dct:date dct:dateAccepted dct:dateCopyrighted dct:dateSubmitted dct:description dct:educationLevel dct:extent dct:format dct:hasFormat dct:hasPart dct:hasVersion dct:identifier dct:instructionalMethod dct:isFormatOf dct:isPartOf dct:isReferencedBy dct:isReplacedBy dct:isRequiredBy dct:isVersionOf dct:issued dct:language dct:license dct:mediator dct:medium dct:modified dct:provenance dct:publisher dct:references dct:relation dct:replaces dct:requires dct:rights dct:rightsHolder dct:source dct:spatial dct:subject dct:tableOfContents dct:temporal dct:title dct:type dct:valid) .
+  sh:ignoredProperties <http://example.com/DcTermsClosedList> .
 
 odrl:Agreement rdfs:subClassOf odrl:Policy .
 
@@ -142,6 +142,9 @@ odrl:Request rdfs:subClassOf odrl:Policy .
 odrl:Set rdfs:subClassOf odrl:Policy .
 
 odrl:Ticket rdfs:subClassOf odrl:Policy .
+
+<http://example.com/DcTermsClosedList> rdf:first dct:abstract ;
+  rdf:rest (dct:accessRights dct:accrualMethod dct:accrualPeriodicity dct:accrualPolicy dct:alternative dct:audience dct:available dct:bibliographicCitation dct:conformsTo dct:contributor dct:coverage dct:created dct:creator dct:date dct:dateAccepted dct:dateCopyrighted dct:dateSubmitted dct:description dct:educationLevel dct:extent dct:format dct:hasFormat dct:hasPart dct:hasVersion dct:identifier dct:instructionalMethod dct:isFormatOf dct:isPartOf dct:isReferencedBy dct:isReplacedBy dct:isRequiredBy dct:isVersionOf dct:issued dct:language dct:license dct:mediator dct:medium dct:modified dct:provenance dct:publisher dct:references dct:relation dct:replaces dct:requires dct:rights dct:rightsHolder dct:source dct:spatial dct:subject dct:tableOfContents dct:temporal dct:title dct:type dct:valid) .
 
 <http://example.com/PartyValueShape> a sh:NodeShape ;
   sh:message "A party function should refer to a supported party or a blank node with rdf:value." ;
@@ -297,6 +300,14 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
   sh:message "A rule must be typed as odrl:Permission, odrl:Prohibition or odrl:Duty." ;
   sh:closed true ;
   sh:property [
+    sh:path odrl:duty
+  ], [
+    sh:path odrl:remedy
+  ], [
+    sh:path odrl:consequence
+  ], [
+    sh:path <http://example.org/ns/derivedFrom>
+  ], [
     sh:path rdf:type
   ], [
     sh:nodeKind sh:IRI ;
@@ -449,7 +460,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:node <http://example.com/AllowedConstraintValueShape> ;
     sh:severity sh:Violation
   ] ;
-  sh:ignoredProperties (odrl:duty odrl:remedy odrl:consequence <http://example.org/ns/derivedFrom> dct:description) ;
+  sh:ignoredProperties <http://example.com/DcTermsClosedList> ;
   sh:or ([
     sh:class odrl:Permission
   ] [
@@ -638,6 +649,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
       sh:node <http://example.com/RightOperandReferenceListShape>
     ])
   ] ;
+  sh:ignoredProperties <http://example.com/DcTermsClosedList> ;
   sh:xone ([
     sh:property [
       sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
@@ -681,7 +693,8 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:path odrl:and
   ], [
     sh:path odrl:andSequence
-  ] .
+  ] ;
+  sh:ignoredProperties <http://example.com/DcTermsClosedList> .
 
 <http://example.com/AllowedConstraintValueShape> a sh:NodeShape ;
   sh:targetClass odrl:Constraint ;

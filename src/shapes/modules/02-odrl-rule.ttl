@@ -6,8 +6,9 @@
     sh:targetClass odrl:Permission, odrl:Prohibition, odrl:Duty ;
 
     sh:closed true;
-    # These ignored properties are checked individually (the ones of ODRL) or come from the atomization
-    sh:ignoredProperties ( odrl:duty odrl:remedy odrl:consequence <http://example.org/ns/derivedFrom> dcterms:description ) ;
+    sh:ignoredProperties :DcTermsClosedList ;
+    # checked by the permission, prohibition and duty shapes, or added by the atomization
+    sh:property [ sh:path odrl:duty ], [ sh:path odrl:remedy ], [ sh:path odrl:consequence ], [ sh:path <http://example.org/ns/derivedFrom> ] ;
 
     # R???: a rule must be typed as an ODRL Permission, ODRL Prohibition or ODRL Duty.
     sh:or (
