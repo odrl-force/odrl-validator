@@ -60,20 +60,23 @@
     ] ;
     
     # R38: a constraint must have either rightOperand or rightOperandReference, but not both and not neither
-    sh:xone (
-        [ 
-            sh:property [ 
-                sh:path odrl:rightOperand ; 
-                sh:minCount 1 ;
-                sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
-        ] ]
-        [ 
-            sh:property [
-                sh:path odrl:rightOperandReference ; 
-                sh:minCount 1 ;
-                sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
-        ] ]
-    ) ;
+    sh:node [
+        sh:xone (
+            [ 
+                sh:property [ 
+                    sh:path odrl:rightOperand ; 
+                    sh:minCount 1 ;
+                    sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+            ] ]
+            [ 
+                sh:property [
+                    sh:path odrl:rightOperandReference ; 
+                    sh:minCount 1 ;
+                    sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+            ] ]
+        ) ;
+        sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+    ] ;
 
     # R39: the rightOperand must be a literal, IRI, odrl:RightOperand instance, or a list of these
     sh:property [

@@ -364,7 +364,7 @@ describe('The constraint shapes', () => {
         [ 'R41', ':constraint1 a odrl:Constraint ; odrl:leftOperand :myOperand ; odrl:operator odrl:lt ; odrl:rightOperand 5 .', 'Violation' ],
         [ 'R42', ':constraint1 a odrl:Constraint ; odrl:leftOperand odrl:count ; odrl:operator :myOperator ; odrl:rightOperand 5 .', 'Violation' ],
         [ 'R43', ':constraint1 odrl:and ( :c1 ) ; odrl:or ( :c1 ) . :c1 odrl:leftOperand odrl:count ; odrl:operator odrl:lt ; odrl:rightOperand 5 .', 'Violation' ],
-        [ 'R44', ':constraint1 odrl:and ( :c1 :c2 ) . :c1 odrl:leftOperand odrl:count ; odrl:operator odrl:lt ; odrl:rightOperand 5 . :c2 odrl:operator odrl:eq .', 'Violation' ],
+        [ 'R44', ':constraint2 odrl:and ( :c1 :c2 ) . :c1 odrl:leftOperand odrl:count ; odrl:operator odrl:lt ; odrl:rightOperand 5 . :c2 xsd:date "123" .', 'Violation' ], //R44 can not be tested standalone. Reason: sh:or of the rule fires first (and that one does not disclose the message of the subvalidation parts)
         [ 'R115', ':constraint1 a odrl:Constraint ; odrl:uid "constraint1" ; odrl:leftOperand odrl:count ; odrl:operator odrl:lt ; odrl:rightOperand 5 .', 'Violation' ],
         [ 'R116', ':constraint1 a odrl:Constraint ; odrl:dataType xsd:integer, xsd:decimal ; odrl:leftOperand odrl:count ; odrl:operator odrl:lt ; odrl:rightOperand 5 .', 'Violation' ],
         [ 'R117', ':constraint1 a odrl:Constraint ; odrl:unit :euro, :dollar ; odrl:leftOperand odrl:payAmount ; odrl:operator odrl:lt ; odrl:rightOperand 5 .', 'Violation' ],

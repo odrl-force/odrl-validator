@@ -601,19 +601,22 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     ])
   ] ;
   sh:ignoredProperties <http://example.com/DcTermsClosedList> ;
-  sh:xone ([
-    sh:property [
-      sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
-      sh:path odrl:rightOperand ;
-      sh:minCount 1
-    ]
-  ] [
-    sh:property [
-      sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
-      sh:path odrl:rightOperandReference ;
-      sh:minCount 1
-    ]
-  ]) .
+  sh:node [
+    sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+    sh:xone ([
+      sh:property [
+        sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+        sh:path odrl:rightOperand ;
+        sh:minCount 1
+      ]
+    ] [
+      sh:property [
+        sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+        sh:path odrl:rightOperandReference ;
+        sh:minCount 1
+      ]
+    ])
+  ] .
 
 <http://example.com/LogicalConstraintShape> a sh:NodeShape ;
   sh:targetClass odrl:LogicalConstraint ;
