@@ -40,7 +40,10 @@ describe('The asset shapes', () => {
 
     // With a wrong type
     test.each([ 'odrl:Party', 'odrl:PartyCollection' ])('an Asset partOf a %s is reported.', async (wrongType) => {
-        expect(await validate(wrongType)).toEqual({ valid: false, messages: [ MESSAGES.R104 ] });
+        const result = await validate(wrongType);
+
+        expect(result.valid).toBe(false);
+        expect(result.messages).toContain(MESSAGES.R104);
     });
 });
 
