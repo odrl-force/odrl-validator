@@ -26,10 +26,7 @@
     # R107: a policy must be typed as an ODRL policy class, or as a subclass of odrl:Policy from a loaded profile
     sh:property [
         sh:path rdf:type ;
-        sh:qualifiedValueShape [
-            sh:in ( odrl:Policy odrl:Agreement odrl:Assertion odrl:Offer odrl:Privacy odrl:Request odrl:Set odrl:Ticket ) ;
-        ] ;
-        sh:qualifiedMinCount 1 ;
+        sh:in ( odrl:Policy odrl:Agreement odrl:Assertion odrl:Offer odrl:Privacy odrl:Request odrl:Set odrl:Ticket odrl:Asset) ;
         sh:message "The policy type must be an ODRL policy class, or a subclass of odrl:Policy defined in a loaded profile." ;
     ] ;
 

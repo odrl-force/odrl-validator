@@ -15,10 +15,7 @@ export const SHAPES: string = `@prefix dct: <http://purl.org/dc/terms/> .
   sh:property [
     sh:message "The policy type must be an ODRL policy class, or a subclass of odrl:Policy defined in a loaded profile." ;
     sh:path rdf:type ;
-    sh:qualifiedValueShape [
-      sh:in (odrl:Policy odrl:Agreement odrl:Assertion odrl:Offer odrl:Privacy odrl:Request odrl:Set odrl:Ticket)
-    ] ;
-    sh:qualifiedMinCount 1
+    sh:in (odrl:Policy odrl:Agreement odrl:Assertion odrl:Offer odrl:Privacy odrl:Request odrl:Set odrl:Ticket odrl:Asset)
   ], [
     sh:path odrl:attributedParty ;
     sh:node <http://example.com/PartyShape>
