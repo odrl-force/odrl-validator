@@ -24,8 +24,11 @@ const SHAPE = createVocabulary(SHAPE_NAMESPACE,
  * e.g. the allowed actions, or the allowed left operands.
  */
 export interface AllowedValueList {
-  /** The ODRL class that profile terms relate to, e.g. `odrl:LeftOperand`. */
-  type: NamedNode;
+  /**
+   * The ODRL classes that profile terms relate to, e.g. `odrl:LeftOperand`,
+   * or `odrl:Rule`, `odrl:Permission`, `odrl:Prohibition` and `odrl:Duty` for the rule types.
+   */
+  types: NamedNode[];
   /** The named shape in our SHACL file that contains the list. */
   shape: NamedNode;
   /**
@@ -34,7 +37,7 @@ export interface AllowedValueList {
    */
   path?: NamedNode;
   /**
-   * How profile terms relate to {@link AllowedValueList.type}:
+   * How profile terms relate to {@link AllowedValueList.types}:
    * `instance` (default) for `ex:term a type`, `subClassOf` for `ex:term rdfs:subClassOf type` (transitively).
    */
   relation?: 'instance' | 'subClassOf';
@@ -46,29 +49,37 @@ export interface AllowedValueList {
  *
  * Right operands are absent on purpose: the shapes accept any literal, IRI or `odrl:RightOperand`.
  */
-export const ALLOWED_VALUE_LISTS: Record<'action' | 'leftOperand' | 'operator' | 'conflictTerm' | 'policyType', AllowedValueList> = {
+export const ALLOWED_VALUE_LISTS: Record<'action' | 'leftOperand' | 'operator' | 'conflictTerm' | 'policyType' | 'ruleType', AllowedValueList> = {
   action: {
-    type: ODRL.terms.Action,
+    types: [ ODRL.terms.Action ],
     shape: SHAPE.terms.AllowedActionValueShape,
   },
   leftOperand: {
-    type: ODRL.terms.LeftOperand,
+    types: [ ODRL.terms.LeftOperand ],
     shape: SHAPE.terms.AllowedConstraintValueShape,
     path: ODRL.terms.leftOperand,
   },
   operator: {
-    type: ODRL.terms.Operator,
+    types: [ ODRL.terms.Operator ],
     shape: SHAPE.terms.AllowedConstraintValueShape,
     path: ODRL.terms.operator,
   },
   conflictTerm: {
-    type: ODRL.terms.ConflictTerm,
+    types: [ ODRL.terms.ConflictTerm ],
     shape: SHAPE.terms.ConflictStrategyShape,
     path: ODRL.terms.conflict,
   },
+  // A profile is not expected to repeat the ODRL class hierarchy, so the subclasses of odrl:Policy and odrl:Rule are listed too.
   policyType: {
-    type: ODRL.terms.Policy,
+    types: [ ODRL.terms.Policy, ODRL.terms.Agreement, ODRL.terms.Assertion, ODRL.terms.Offer, ODRL.terms.Privacy,
+      ODRL.terms.Request, ODRL.terms.Set, ODRL.terms.Ticket ],
     shape: SHAPE.terms.PolicyShape,
+    path: RDF.terms.type,
+    relation: 'subClassOf',
+  },
+  ruleType: {
+    types: [ ODRL.terms.Rule, ODRL.terms.Permission, ODRL.terms.Prohibition, ODRL.terms.Duty ],
+    shape: SHAPE.terms.RuleShape,
     path: RDF.terms.type,
     relation: 'subClassOf',
   },
@@ -177,7 +188,7 @@ function policyPropertiesFor(profile: Store, ruleClass: NamedNode): NamedNode[] 
 // ---------------------------------------------------------------------------
 
 /**
- * Adds the profile's actions, left operands, operators, conflict terms and policy types
+ * Adds the profile's actions, left operands, operators, conflict terms, policy types and rule types
  * to the matching `sh:in` list (see {@link ALLOWED_VALUE_LISTS}).
  *
  * @throws Error - If the profile has terms for a list that `shape` does not contain.
@@ -185,9 +196,9 @@ function policyPropertiesFor(profile: Store, ruleClass: NamedNode): NamedNode[] 
 function addAllowedValues(shape: Quad[], profile: Store): Quad[] {
   let result = shape;
   for (const list of Object.values(ALLOWED_VALUE_LISTS)) {
-    const terms = list.relation === 'subClassOf' ?
-      subclassesOf(profile, list.type) :
-      instancesOf(profile, list.type);
+    const terms = list.types.flatMap((type): NamedNode[] => list.relation === 'subClassOf' ?
+      subclassesOf(profile, type) :
+      instancesOf(profile, type));
     // Only look the list up when there is something to add, so shapes without this list don't cause an error.
     if (terms.length === 0) {
       continue;
@@ -349,15 +360,16 @@ function ruleShapeFor(ruleClass: NamedNode): NamedNode {
  *    `:PolicyShape sh:targetSubjectsOf p:myRule ; sh:property [ sh:path p:myRule ; sh:node <myRuleShape> ]`;
  * 4. if there is such a property, `<myRuleShape>` requires that at least one node references the rule
  *    through it (see {@link incomingReferenceCheck});
- * 5. `[ sh:class p:MyRule ]` is appended to the `sh:or` of `:RuleShape`, so a rule may be typed `p:MyRule`
- *    instead of `odrl:Permission`, `odrl:Prohibition` or `odrl:Duty`;
- * 6. `p:MyRule` is added to the `sh:not [ sh:or ( ... ) ]` lists of `odrl:permission` (R108), `odrl:obligation` (R109)
+ * 5. `p:MyRule` is added to the `sh:not [ sh:or ( ... ) ]` lists of `odrl:permission` (R108), `odrl:obligation` (R109)
  *    and `odrl:prohibition` (R110) on `:PolicyShape`, so e.g. a `p:MyRule` used as a permission is reported.
  *
- * Unfortunately, step 6 only works for the profiles a policy declares: when ODRL policies are combined, there is
+ * That a rule may be typed `p:MyRule` instead of `odrl:Permission`, `odrl:Prohibition` or `odrl:Duty`
+ * is handled by {@link addAllowedValues} (the `rdf:type` list of `:RuleShape`).
+ *
+ * Unfortunately, step 5 only works for the profiles a policy declares: when ODRL policies are combined, there is
  * no cached list of the rule classes and rule relations of all the different profiles.
  *
- * @throws Error - If the profile has rule classes and `shape` lacks the `sh:or` of `:RuleShape` or one of the R108-R110 lists.
+ * @throws Error - If the profile has rule classes and `shape` lacks one of the R108-R110 lists.
  */
 function addRuleTypes(shape: Quad[], profile: Store): Quad[] {
   const added: Quad[] = [];
@@ -410,10 +422,6 @@ function addRuleTypes(shape: Quad[], profile: Store): Quad[] {
 
   let result = [ ...shape, ...added ];
   if (ruleClasses.length > 0) {
-    const ruleTypes = findInList(result, SHAPE.terms.RuleShape, undefined, SH.terms.or);
-    for (const ruleClass of ruleClasses) {
-      result = appendClassOption(result, ruleTypes, ruleClass);
-    }
     for (const relation of [ ODRL.terms.permission, ODRL.terms.obligation, ODRL.terms.prohibition ]) {
       const disjoint = disjointRuleList(result, SHAPE.terms.PolicyShape, relation);
       for (const ruleClass of ruleClasses) {
@@ -429,7 +437,7 @@ function addRuleTypes(shape: Quad[], profile: Store): Quad[] {
  * defines:
  *
  * - instances of `odrl:Action`, `odrl:LeftOperand`, `odrl:Operator` and `odrl:ConflictTerm`, and subclasses of
- *   `odrl:Policy`, are added to the matching `sh:in` list (see {@link addAllowedValues});
+ *   the ODRL policy and rule classes, are added to the matching `sh:in` list (see {@link addAllowedValues});
  * - subclasses of the classes the shapes target are added as extra targets (see {@link addSubclassTargets});
  * - subproperties of `odrl:operand` are accepted as logical constraint operands (see {@link addOperandSubproperties});
  * - subclasses of `odrl:Rule` get their own shape, linked from the policy (see {@link addRuleTypes}).

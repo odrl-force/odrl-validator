@@ -207,17 +207,11 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     # checked by the permission, prohibition and duty shapes, or added by the atomization
     sh:property [ sh:path odrl:duty ], [ sh:path odrl:remedy ], [ sh:path odrl:consequence ], [ sh:path <http://example.org/ns/derivedFrom> ] ;
 
-    # R???: a rule must be typed as an ODRL Permission, ODRL Prohibition or ODRL Duty.
-    sh:or (
-        [ sh:class odrl:Permission ]
-        [ sh:class odrl:Prohibition ]
-        [ sh:class odrl:Duty ]
-    ) ;
-    sh:message "A rule must be typed as odrl:Permission, odrl:Prohibition or odrl:Duty." ;
-
     # Declares rdf:type so the closed shape allows it (the type itself is checked by the sh:or above).
     sh:property [
         sh:path rdf:type ;
+        sh:in (odrl:Permission odrl:Prohibition odrl:Duty );
+        sh:message "A rule must be typed as odrl:Permission, odrl:Prohibition or odrl:Duty." ;
     ] ;
 
     # R112: a rule may have at most one uid, and it must be an IRI

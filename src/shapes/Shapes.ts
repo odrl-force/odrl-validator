@@ -358,7 +358,6 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
 
 <http://example.com/RuleShape> a sh:NodeShape ;
   sh:targetClass odrl:Prohibition, odrl:Duty, odrl:Permission ;
-  sh:message "A rule must be typed as odrl:Permission, odrl:Prohibition or odrl:Duty." ;
   sh:closed true ;
   sh:property [
     sh:path odrl:duty
@@ -369,7 +368,9 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
   ], [
     sh:path <http://example.org/ns/derivedFrom>
   ], [
-    sh:path rdf:type
+    sh:message "A rule must be typed as odrl:Permission, odrl:Prohibition or odrl:Duty." ;
+    sh:path rdf:type ;
+    sh:in (odrl:Permission odrl:Prohibition odrl:Duty)
   ], [
     sh:nodeKind sh:IRI ;
     sh:message "A Rule may have one uid, and it must be an IRI." ;
@@ -509,14 +510,7 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
     sh:node <http://example.com/AllowedConstraintValueShape> ;
     sh:severity sh:Violation
   ] ;
-  sh:ignoredProperties <http://example.com/DcTermsClosedList> ;
-  sh:or ([
-    sh:class odrl:Permission
-  ] [
-    sh:class odrl:Prohibition
-  ] [
-    sh:class odrl:Duty
-  ]) .
+  sh:ignoredProperties <http://example.com/DcTermsClosedList> .
 
 <http://example.com/ActionShape> a sh:NodeShape ;
   sh:property [
