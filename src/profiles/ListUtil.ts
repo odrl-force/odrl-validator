@@ -1,4 +1,4 @@
-import type { NamedNode, Quad, Quad_Subject, Term } from '@rdfjs/types';
+import type { BlankNode, NamedNode, Quad, Quad_Subject, Term } from '@rdfjs/types';
 import { DataFactory, Store } from 'n3';
 import { SH, RDF } from '../util/Vocabulary';
 const { quad, blankNode } = DataFactory;
@@ -72,7 +72,7 @@ export function findInList(quads: Quad[], start: Term, path?: NamedNode, listPre
  *
  * @param quads - The quads containing the list. They are not modified.
  * @param head - The first node of the list, e.g. as returned by {@link findInList}.
- * @param value - The value to append.
+ * @param value - The value to append, e.g. a term or the blank node of a shape like `[ sh:class ex:C ]`.
  *
  * @returns A new array with the quads of the list extended. If the value was already in the list,
  *          the result holds the same quads as `quads`.
@@ -80,7 +80,7 @@ export function findInList(quads: Quad[], start: Term, path?: NamedNode, listPre
  * @throws Error
  * If `head` is `rdf:nil`, since an empty list has no node to attach the value to.
  */
-export function appendToList(quads: Quad[], head: Term, value: NamedNode): Quad[] {
+export function appendToList(quads: Quad[], head: Term, value: NamedNode | BlankNode): Quad[] {
   const store = new Store(quads);
   let node = head;
   while (!node.equals(RDF.terms.nil)) {

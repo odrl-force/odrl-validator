@@ -1,10 +1,21 @@
-
 #################################################
 # Shape for Rule = must have one action
 #################################################
 
 :RuleShape a sh:NodeShape ;
     sh:targetClass odrl:Permission, odrl:Prohibition, odrl:Duty ;
+
+    sh:closed true;
+    sh:ignoredProperties :DcTermsClosedList ;
+    # checked by the permission, prohibition and duty shapes, or added by the atomization
+    sh:property [ sh:path odrl:duty ], [ sh:path odrl:remedy ], [ sh:path odrl:consequence ], [ sh:path <http://example.org/ns/derivedFrom> ] ;
+
+    # Declares rdf:type so the closed shape allows it (the type itself is checked by the sh:or above).
+    sh:property [
+        sh:path rdf:type ;
+        sh:in (odrl:Permission odrl:Prohibition odrl:Duty );
+        sh:message "A rule must be typed as odrl:Permission, odrl:Prohibition or odrl:Duty." ;
+    ] ;
 
     # R112: a rule may have at most one uid, and it must be an IRI
     sh:property [
@@ -27,7 +38,7 @@
         sh:nodeKind sh:BlankNodeOrIRI ;
         sh:or (
             [ sh:node :ActionShape ]
-            [ sh:node :ActionWithRefinementShape ]
+            [ sh:nodeKind sh:BlankNode ]
         );
         sh:message "Action should be a supported action or a blank node with rdf:value and odrl:refinement." ;    
     ] ;
@@ -37,7 +48,7 @@
         sh:path odrl:action ;
         sh:or (
             [ sh:node :AllowedActionValueShape ]
-            [ sh:node :ActionWithRefinementShape ]
+            [ sh:nodeKind sh:BlankNode ]
         ) ;
         sh:message "Action is neither part of the ODRL Vocabulary nor typed as odrl:Action in a profile." ;
     ] ;
@@ -56,10 +67,7 @@
     # R15: a target must be an Asset or an AssetCollection
     sh:property [
         sh:path odrl:target ;
-        sh:or (
-            [ sh:node :AssetShape ]
-            [ sh:node :AssetCollectionShape ]
-        );
+        sh:node :AssetShape ;
         sh:message "Target should be a supported asset or a blank node with rdf:value." ;    
     ] ;
     # R16: a target should be typed as odrl:Asset or odrl:AssetCollection
@@ -82,10 +90,7 @@
     # R18: an assignee must conform to the Party or PartyCollection shape
     sh:property [
         sh:path odrl:assignee ;
-        sh:or (
-            [ sh:node :PartyShape ]
-            [ sh:node :PartyCollectionShape ]
-        );
+        sh:node :PartyShape ;
         sh:message "Assignee should be a supported party or a blank node with rdf:value." ;
     ] ;
     # R19: an assignee should be typed as odrl:Party or odrl:PartyCollection
@@ -108,10 +113,7 @@
     # R21: an assigner must conform to the Party or PartyCollection shape
     sh:property [
         sh:path odrl:assigner ;
-        sh:or (
-            [ sh:node :PartyShape ]
-            [ sh:node :PartyCollectionShape ]
-        );        
+        sh:node :PartyShape ;        
         sh:message "Assigner should be a supported party or a blank node with rdf:value." ;    
     ] ;
     # R22: an assigner should be typed as odrl:Party or odrl:PartyCollection
@@ -124,6 +126,22 @@
         ) ;
         sh:message "The assigner should be a Party or PartyCollection." ;
     ] ;
+
+    # the other party functions (any number) and asset relations (at most one) of ODRL; a profile adds its own
+    sh:property [ sh:path odrl:attributedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:attributingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:compensatedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:compensatingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:consentedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:consentingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:contractedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:contractingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:informedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:informingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:trackedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:trackingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:output ; sh:node :AssetShape ] ;
+    sh:property [ sh:path odrl:output ; sh:maxCount 1 ; sh:message "A Rule may have at most one output." ] ;
 
     # R23: each constraint in a rule must be a valid Constraint or LogicalConstraint
     sh:property [
@@ -164,7 +182,7 @@
                 sh:or (
                     [ sh:node :AllowedActionValueShape ]
                     [ sh:nodeKind sh:Literal ]
-                    [ sh:node :ActionWithRefinementShape ]
+                    [ sh:nodeKind sh:BlankNode ]
                 ) ;
             ] ;
             sh:property [
@@ -193,7 +211,6 @@
 :PermissionShape a sh:NodeShape ;
     sh:targetClass odrl:Permission ;
     sh:node :RuleShape ;
-
 
     # R25: a permission must have exactly one target
     sh:property [

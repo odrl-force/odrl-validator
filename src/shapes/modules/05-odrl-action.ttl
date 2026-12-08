@@ -19,20 +19,26 @@
         sh:message "Each implies value should be an Action." ;
     ] .
 
-:ActionWithRefinementShape a sh:NodeShape ;
+:RefinedActionValueShape a sh:NodeShape ;
+    # Targeted directly (not via sh:or/sh:node), so its own message is reported.
+    # An IRI action passes; a blank node action (an action with refinement) is checked.
+    sh:targetObjectsOf odrl:action ;
 
     # R34: an action refinement must have exactly one rdf:value
-    sh:property [
-        sh:path rdf:value ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:message "An action refinement must have one rdf:value." ;
-    ] ;
+    sh:or (
+        [ sh:nodeKind sh:IRI ]
+        [ sh:property [ sh:path rdf:value ; sh:minCount 1 ; sh:maxCount 1 ] ]
+    ) ;
+    sh:message "An action refinement must have one rdf:value." .
+
+:ActionRefinementShape a sh:NodeShape ;
+    # Targeted directly (not via sh:or/sh:node), so its own message is reported.
+    # An action without odrl:refinement has nothing to check.
+    sh:targetObjectsOf odrl:action ;
 
     # R114: each refinement of an action must be a valid Constraint or LogicalConstraint
     sh:property [
         sh:path odrl:refinement ;
-        sh:minCount 1 ;
         sh:or (
             [ sh:node :ConstraintShape ]
             [ sh:node :LogicalConstraintShape ]

@@ -2,8 +2,17 @@
 # Shape for Asset
 #################################################
 
+# The single shape for an asset. Every place that expects an asset refers to it with sh:node:
+# the target of a rule (R15), the other asset relations of a rule or policy,
+# the partOf of an asset (R104), and the asset relations of a loaded profile.
+# An AssetCollection is an Asset, so it has the same shape: its source and refinement are only checked when present.
+
 :AssetShape a sh:NodeShape ;
-    sh:targetClass odrl:Asset ;
+    sh:targetClass odrl:Asset, odrl:AssetCollection ;
+
+    # An asset is identified by an IRI or is a blank node, never a literal
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:message "An asset must be an IRI or a blank node." ;
 
     # R103: an asset may have at most one uid, and it must be an IRI
     sh:property [
@@ -16,7 +25,7 @@
     # R104: an asset partOf must point to an AssetCollection
     sh:property [
         sh:path odrl:partOf ;
-        sh:node :AssetCollectionShape ;
+        sh:node :AssetShape ;
         sh:message "partOf should point to an AssetCollection." ;
     ] ;
     # The collection may have no type, but it must not be a Party.
@@ -31,11 +40,8 @@
         sh:path odrl:hasPolicy ;
         sh:nodeKind sh:IRI ;
         sh:message "hasPolicy must point to a Policy IRI." ;
-    ] .
+    ] ;
 
-:AssetCollectionShape a sh:NodeShape ;
-    sh:targetClass odrl:AssetCollection ;
-    
     # R105: an AssetCollection may have at most one source, and it must be an IRI
     sh:property [
         sh:path odrl:source ;
@@ -43,7 +49,7 @@
         sh:nodeKind sh:IRI ;
         sh:message "An AssetCollection may have one source, and it must be an IRI." ;
     ] ;
-    
+
     # R106: each refinement of an AssetCollection must be a Constraint or LogicalConstraint
     sh:property [
         sh:path odrl:refinement ;
@@ -53,4 +59,3 @@
         ) ;
         sh:message "Each AssetCollection refinement must be a Constraint or LogicalConstraint." ;
     ] .
-    

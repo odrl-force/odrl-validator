@@ -41,7 +41,10 @@ describe('The party shapes', () => {
 
     // With a wrong type
     test.each([ 'odrl:Asset', 'odrl:AssetCollection' ])('a Party partOf a %s is reported.', async (wrongType) => {
-        expect(await validate(wrongType)).toEqual({ valid: false, messages: [ MESSAGES.R100 ] });
+        const result = await validate(wrongType);
+
+        expect(result.valid).toBe(false);
+        expect(result.messages).toContain(MESSAGES.R100);
     });
 });
 

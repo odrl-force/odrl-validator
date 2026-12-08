@@ -244,7 +244,7 @@ describe('The ODRL Validator', (): void => {
                 expect(result.valid).toBe(true);
             })
 
-            it("validates policies that use a profile rule subclass and where the wrong relation is used.", async ()=> {
+            it("fails policies that use a profile rule subclass and where the wrong relation is used.", async ()=> {
                 // NOTE: will wrongly be categorized as Permission due to the normalization. 
                 // The rule has two types where one of them is not recognized as ODRL.
                 // This could potentially be resolved by mandating an odrl:Rule can only have one type.
@@ -311,6 +311,7 @@ describe('The ODRL Validator', (): void => {
                 return [
                     quad(newRuleNode, ODRL.terms.constraint, logicalConstraint),
                     quad(logicalConstraint, profileLogicalOp, list1),
+                    quad(logicalConstraint, RDF.terms.type, ODRL.terms.LogicalConstraint),
                     quad(list1, RDF.terms.first, constraint1),
                     quad(list1, RDF.terms.rest, list2),
                     quad(list2, RDF.terms.first, constraint2),

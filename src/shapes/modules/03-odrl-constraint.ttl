@@ -4,6 +4,14 @@
 
 :ConstraintShape a sh:NodeShape ;
     sh:targetClass odrl:Constraint ;
+    sh:closed true;
+    sh:ignoredProperties :DcTermsClosedList ;
+
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue odrl:Constraint ;
+        sh:message "A constraint must have the type of odrl:Constraint." ;
+    ] ;
 
     # R115: a constraint may have at most one uid, and it must be an IRI
     sh:property [
@@ -52,20 +60,23 @@
     ] ;
     
     # R38: a constraint must have either rightOperand or rightOperandReference, but not both and not neither
-    sh:xone (
-        [ 
-            sh:property [ 
-                sh:path odrl:rightOperand ; 
-                sh:minCount 1 ;
-                sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
-        ] ]
-        [ 
-            sh:property [
-                sh:path odrl:rightOperandReference ; 
-                sh:minCount 1 ;
-                sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
-        ] ]
-    ) ;
+    sh:node [
+        sh:xone (
+            [ 
+                sh:property [ 
+                    sh:path odrl:rightOperand ; 
+                    sh:minCount 1 ;
+                    sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+            ] ]
+            [ 
+                sh:property [
+                    sh:path odrl:rightOperandReference ; 
+                    sh:minCount 1 ;
+                    sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+            ] ]
+        ) ;
+        sh:message "A Constraint must have one of odrl:rightOperand or odrl:rightOperandReference (neither both nor none)." ;
+    ] ;
 
     # R39: the rightOperand must be a literal, IRI, odrl:RightOperand instance, or a list of these
     sh:property [
@@ -139,7 +150,16 @@
     sh:targetSubjectsOf odrl:xone ;
     sh:targetSubjectsOf odrl:and ;
     sh:targetSubjectsOf odrl:andSequence ;
+
+    sh:closed true;
+    sh:ignoredProperties :DcTermsClosedList ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue odrl:LogicalConstraint ;
+        sh:message "A logical constraint must have the type of odrl:LogicalConstraint." ;
+    ] ;
     
+
     # R120: a LogicalConstraint may have at most one uid, and it must be an IRI
     sh:property [
         sh:path odrl:uid ;
@@ -155,7 +175,10 @@
         sh:maxCount 1 ;
         sh:node :ConstraintListShape ;
         sh:message "A LogicalConstraint must contain one of odrl:and, odrl:or, odrl:xone, or odrl:andSequence." ;
-    ] .
+    ] ;
+
+    # Allows the operands on this closed shape: sh:closed does not cover the sh:alternativePath of R43, unfortunately.
+    sh:property [ sh:path odrl:or ], [ sh:path odrl:xone ], [ sh:path odrl:and ], [ sh:path odrl:andSequence ] .
 
 # R44: each element of a LogicalConstraint must be a valid Constraint
 :ConstraintListShape a sh:NodeShape ;

@@ -10,15 +10,33 @@
     sh:nodeKind sh:IRI ;
     sh:message "Policies must be identified by an IRI." ;
 
+    sh:closed true;
+
     # R107: a policy must be typed as an ODRL policy class, or as a subclass of odrl:Policy from a loaded profile
     sh:property [
         sh:path rdf:type ;
-        sh:qualifiedValueShape [
-            sh:in ( odrl:Policy odrl:Agreement odrl:Assertion odrl:Offer odrl:Privacy odrl:Request odrl:Set odrl:Ticket ) ;
-        ] ;
-        sh:qualifiedMinCount 1 ;
+        sh:in ( odrl:Policy odrl:Agreement odrl:Assertion odrl:Offer odrl:Privacy odrl:Request odrl:Set odrl:Ticket odrl:Asset) ;
         sh:message "The policy type must be an ODRL policy class, or a subclass of odrl:Policy defined in a loaded profile." ;
     ] ;
+
+# ignore metadata DC terms
+    sh:ignoredProperties :DcTermsClosedList ;
+
+    # the other party functions (any number) and asset relations (at most one) of ODRL, shared by all rules (compact policies); a profile adds its own
+    sh:property [ sh:path odrl:attributedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:attributingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:compensatedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:compensatingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:consentedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:consentingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:contractedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:contractingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:informedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:informingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:trackedParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:trackingParty ; sh:node :PartyShape ] ;
+    sh:property [ sh:path odrl:output ; sh:node :AssetShape ] ;
+    sh:property [ sh:path odrl:output ; sh:maxCount 1 ; sh:message "A Policy may have at most one output." ] ;
 
     # R04: a policy uid must be an IRI and appear at most once
     sh:property [
