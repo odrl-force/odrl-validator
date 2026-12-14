@@ -244,6 +244,14 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
         sh:class odrl:Prohibition
       ])
     ]
+  ], [
+    sh:message "A permission must not have a remedy." ;
+    sh:path odrl:remedy ;
+    sh:maxCount 0
+  ], [
+    sh:message "A permission must not have a consequence." ;
+    sh:path odrl:consequence ;
+    sh:maxCount 0
   ] ;
   sh:node <http://example.com/RuleShape> .
 
@@ -263,6 +271,10 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
         sh:class odrl:Prohibition
       ])
     ]
+  ], [
+    sh:message "A duty must not have a remedy." ;
+    sh:path odrl:remedy ;
+    sh:maxCount 0
   ] ;
   sh:node <http://example.com/RuleShape> .
 
@@ -294,6 +306,10 @@ odrl:Ticket rdfs:subClassOf odrl:Policy .
         sh:class odrl:Prohibition
       ])
     ]
+  ], [
+    sh:message "A prohibition must not have a consequence." ;
+    sh:path odrl:consequence ;
+    sh:maxCount 0
   ] ;
   sh:node <http://example.com/RuleShape> .
 

@@ -230,7 +230,21 @@
         sh:path odrl:duty ;
         sh:not [ sh:or ( [ sh:class odrl:Permission ] [ sh:class odrl:Prohibition ] ) ] ;
         sh:message "A duty must be an odrl:Duty, not a Permission or Prohibition." ;
+    ] ;
+
+    sh:property [
+        sh:path odrl:remedy ;
+        sh:maxCount 0 ;
+        sh:message "A permission must not have a remedy." ;
+    ] ;
+
+    sh:property [
+        sh:path odrl:consequence ;
+        sh:maxCount 0 ;
+        sh:message "A permission must not have a consequence." ;
     ] .
+
+
 
 # Prohibition = must have one target
 
@@ -265,8 +279,13 @@
         sh:path odrl:remedy ;
         sh:not [ sh:or ( [ sh:class odrl:Permission ] [ sh:class odrl:Prohibition ] ) ] ;
         sh:message "A remedy must be an odrl:Duty, not a Permission or Prohibition." ;
-    ] .
+    ] ;
 
+    sh:property [
+        sh:path odrl:consequence ;
+        sh:maxCount 0 ;
+        sh:message "A prohibition must not have a consequence." ;
+    ] .
 
 
 # Duty = Rule
@@ -284,7 +303,14 @@
         sh:path odrl:consequence ;
         sh:not [ sh:or ( [ sh:class odrl:Permission ] [ sh:class odrl:Prohibition ] ) ] ;
         sh:message "A consequence must be an odrl:Duty, not a Permission or Prohibition." ;
+    ] ;
+
+    sh:property [
+        sh:path odrl:remedy ;
+        sh:maxCount 0 ;
+        sh:message "A duty must not have a remedy." ;
     ] .
+    
 
 # R09: every rule in an Offer must have exactly one assigner
 
