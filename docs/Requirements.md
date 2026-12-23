@@ -1,9 +1,11 @@
-This document defines the requirements that must be implemented in the ODRL validator.
+# ODRL Validator 2.0 Requirements
 
 The requirements are based on the [ODRL 2.2 information model](https://www.w3.org/TR/odrl-model/) (ODRL 2.2), the [ODRL 2.2 vocabulary](https://www.w3.org/TR/odrl-vocab/) (Vocab) and the [wiki page listing the validation operations](https://www.w3.org/2016/poe/wiki/Validation) (Wiki).
 
+Most requirements are checked with the SHACL shapes in `src/shapes/modules`, divided into one file for the policy, rule, core constraint format, party, action, asset, constraint compatibility operators and right operands. R01 and R122 are checked in `src/Validator.ts`, R111 in `src/Normalisation.ts`, and the inconsistencies with the N3 rules in `src/rules/rules.n3`.
+
 ## Normalization
-Before the validation, the policies are normalized (`src/Normalisation.ts`). The IDs are the ones of the wiki.
+Before the validation, the policies are normalized (`src/Normalisation.ts`).
 
 - N1: Parties and assets declared out of the policy (assigneeOf, assignerOf, hasPolicy) are moved into the rules - [Wiki N1](https://www.w3.org/2016/poe/wiki/Validation#N1._Internalization_of_parties_and_assets_declared_out_of_the_policy)
 - N2: The type of the policy, its rules, constraints and logical constraints is added when it can be inferred - [Wiki N2](https://www.w3.org/2016/poe/wiki/Validation#N2._Type_declaration_of_policy_elements)
@@ -16,7 +18,10 @@ Before the validation, the policies are normalized (`src/Normalisation.ts`). The
 - *N9: The members of a PartyCollection are added as assignees - [Wiki N9](https://www.w3.org/2016/poe/wiki/Validation#N9._Inferences_derived_from_odrl:partOf_for_Party_Collection) - Not implemented*
 - N10: A replaced policy (dct:isReplacedBy) takes the content of the policy that replaces it - [Wiki N10](https://www.w3.org/2016/poe/wiki/Validation#N10._Policy_Replacement)
 
-## Compliance
+---
+
+## Model conformance
+See the [cardinality of each class](Cardinality.md).
 
 ### Policy
 - R01: A valid document must contain at least one Policy - Violation - [Wiki V1](https://www.w3.org/2016/poe/wiki/Validation#V1._A_valid_document_must_contain_at_least_one_Policy)
@@ -48,7 +53,6 @@ Before the validation, the policies are normalized (`src/Normalisation.ts`). The
 - R21: An assigner must conform to the Party or PartyCollection shape - Violation - [ODRL 2.2 Section 2.3.1](https://www.w3.org/TR/odrl-model/#function)
 - R22: An assigner should be typed as odrl:Party or odrl:PartyCollection - Warning - [ODRL 2.2 Section 2.3.1](https://www.w3.org/TR/odrl-model/#function)
 - R23: Each constraint in a rule must be a valid Constraint or LogicalConstraint - Violation - [ODRL 2.2 Section 2.5.3](https://www.w3.org/TR/odrl-model/#constraint-rule)
-- R24: Constraint terms must belong to the ODRL vocabulary or be typed in a loaded profile - Violation - [ODRL 2.2 Section 2.5.1](https://www.w3.org/TR/odrl-model/#constraint-class)
 - R25: A permission must have exactly one target - Violation - [Wiki V7](https://www.w3.org/2016/poe/wiki/Validation#V7._Every_rule_must_have_exactly_one_target) - [ODRL 2.2 Section 2.6.1](https://www.w3.org/TR/odrl-model/#permission)
 - R26: Each duty of a permission must conform to the Duty shape - Violation - [ODRL 2.2 Section 2.6.5](https://www.w3.org/TR/odrl-model/#duty-perm)
 - R27: A prohibition must have exactly one target - Violation - [Wiki V7](https://www.w3.org/2016/poe/wiki/Validation#V7._Every_rule_must_have_exactly_one_target) - [ODRL 2.2 Section 2.6.2](https://www.w3.org/TR/odrl-model/#prohibition)
@@ -56,15 +60,10 @@ Before the validation, the policies are normalized (`src/Normalisation.ts`). The
 - R29: A remedy must not have a consequence - Violation - [Wiki V8](https://www.w3.org/2016/poe/wiki/Validation#V8._No_remedy_can_refer_to_a_duty_that_includes_a_consequence_duty) - [ODRL 2.2 Section 2.6.7](https://www.w3.org/TR/odrl-model/#duty-prohib)
 - R30: Each consequence of a duty must conform to the Duty shape - Violation - [ODRL 2.2 Section 2.6.6](https://www.w3.org/TR/odrl-model/#duty-conseq)
 - R31: A collection with odrl:refinement must have an odrl:source or rdf:value - Violation - [Wiki V9](https://www.w3.org/2016/poe/wiki/Validation#V9._Every_AssetCollection_with_a_refinement_must_have_a_source) - [Wiki V10](https://www.w3.org/2016/poe/wiki/Validation#V10._Every_PartyCollection_with_a_refinement_must_have_a_odrl:source) - [ODRL 2.2 Section 2.5.5](https://www.w3.org/TR/odrl-model/#constraint-asset) - [ODRL 2.2 Section 2.5.6](https://www.w3.org/TR/odrl-model/#constraint-party)
-- R32: An action outside the ODRL vocabulary requires a declared odrl:profile - Violation - [Wiki V12](https://www.w3.org/2016/poe/wiki/Validation#V12._In_absence_of_profile.2C_only_ODRL_actions_can_be_used) - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
-- R33: A constraint term outside the ODRL vocabulary requires a declared odrl:profile - Violation - [Wiki V13](https://www.w3.org/2016/poe/wiki/Validation#V13._In_absence_of_profile.2C_only_ODRL_left_operands_can_be_used) - [Wiki V14](https://www.w3.org/2016/poe/wiki/Validation#V14._In_absence_of_profile.2C_only_ODRL_operators_can_be_used) - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
 - R112: A rule may have at most one uid, and it must be an IRI - Violation - [ODRL 2.2 Section 2.6](https://www.w3.org/TR/odrl-model/#rule)
 
 ### Action
-- R13: An action must belong to the ODRL vocabulary or be typed as odrl:Action in a loaded profile - Violation - [ODRL 2.2 Section 2.4](https://www.w3.org/TR/odrl-model/#action)
 - R34: An action refinement must have exactly one rdf:value - Violation - [ODRL 2.2 Section 2.5.4](https://www.w3.org/TR/odrl-model/#constraint-action)
-- R35: odrl:includedIn must be odrl:use or odrl:transfer and appear at most once - Violation - [ODRL 2.2 Section 2.4](https://www.w3.org/TR/odrl-model/#action)
-- R113: Each implies value must be an Action - Violation - [ODRL 2.2 Section 2.4](https://www.w3.org/TR/odrl-model/#action)
 - R114: Each refinement of an action must be a valid Constraint or LogicalConstraint - Violation - [ODRL 2.2 Section 2.5.4](https://www.w3.org/TR/odrl-model/#constraint-action)
 
 ### Constraint
@@ -73,9 +72,7 @@ Before the validation, the policies are normalized (`src/Normalisation.ts`). The
 - R38: A constraint must have either rightOperand or rightOperandReference, but not both and not neither - Violation - [Wiki V16](https://www.w3.org/2016/poe/wiki/Validation#V16._Every_constraint_must_have_exactly_one_right_operand) - [ODRL 2.2 Section 2.5.1](https://www.w3.org/TR/odrl-model/#constraint-class)
 - R39: The rightOperand must be a literal, IRI, odrl:RightOperand instance, or a list of these - Violation - [ODRL 2.2 Section 2.5.1](https://www.w3.org/TR/odrl-model/#constraint-class)
 - R40: The rightOperandReference must be an IRI or a list of IRIs - Violation - [Wiki V20](https://www.w3.org/2016/poe/wiki/Validation#V20._The_values_of_the_property_rightOperandReference_must_be_URIs) - [ODRL 2.2 Section 2.5.1](https://www.w3.org/TR/odrl-model/#constraint-class)
-- R41: The leftOperand must belong to the ODRL vocabulary or be typed as odrl:LeftOperand in a loaded profile - Violation - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
-- R42: The operator must be a standard ODRL operator or be typed as odrl:Operator in a loaded profile - Violation - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
-- R43: A LogicalConstraint must contain exactly one of: odrl:and, odrl:or, odrl:xone, odrl:andSequence - Violation - [Wiki V15](https://www.w3.org/2016/poe/wiki/Validation#V15._In_absence_of_profile.2C_only_ODRL_logical_constraints_can_be_used) - [ODRL 2.2 Section 2.5.2](https://www.w3.org/TR/odrl-model/#constraint-logical)
+- R43: A LogicalConstraint must contain exactly one of odrl:and, odrl:or, odrl:xone or odrl:andSequence - Violation - [Wiki V15](https://www.w3.org/2016/poe/wiki/Validation#V15._In_absence_of_profile.2C_only_ODRL_logical_constraints_can_be_used) - [ODRL 2.2 Section 2.5.2](https://www.w3.org/TR/odrl-model/#constraint-logical)
 - R44: Each element of a LogicalConstraint must be a valid Constraint - Violation - [Wiki V19](https://www.w3.org/2016/poe/wiki/Validation#V19._The_values_of_every_logical_constraint_must_be_constraints) - [ODRL 2.2 Section 2.5.2](https://www.w3.org/TR/odrl-model/#constraint-logical)
 - R115: A constraint may have at most one uid, and it must be an IRI - Violation - [ODRL 2.2 Section 2.5.1](https://www.w3.org/TR/odrl-model/#constraint-class)
 - R116: A constraint may have at most one dataType, and it must be an IRI - Violation - [Wiki V21](https://www.w3.org/2016/poe/wiki/Validation#V21._Every_value_of_the_property_odrl:datatype_must_be_of_type_rdfs:Datatype) - [ODRL 2.2 Section 2.5.1](https://www.w3.org/TR/odrl-model/#constraint-class)
@@ -97,7 +94,8 @@ Before the validation, the policies are normalized (`src/Normalisation.ts`). The
 - R106: Each refinement of an AssetCollection must be a Constraint or LogicalConstraint - Violation - [ODRL 2.2 Section 2.5.5](https://www.w3.org/TR/odrl-model/#constraint-asset)
 - R121: An asset hasPolicy must point to a Policy IRI - Violation - [ODRL 2.2 Section 2.2.3](https://www.w3.org/TR/odrl-model/#policy-has)
 
-## Constraint operator compatibility
+### Constraint operator compatibility
+See the [summary table](Constraint-Compatibility.md) and the [spreadsheet](https://docs.google.com/spreadsheets/d/1DTzZ7HJ0AdfZAZlDA73XC3kHF6jSCQxUuJO_-gCRC_Q/edit?usp=sharing) with our decisions.
 
 - R45: odrl:absolutePosition is only compatible with eq, gt, gteq, lt, lteq, neq - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-absolutePosition)
 - R46: odrl:absoluteSpatialPosition is only compatible with comparison operators - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-absoluteSpatialPosition)
@@ -132,10 +130,8 @@ Before the validation, the policies are normalized (`src/Normalisation.ts`). The
 - R95: odrl:version is only compatible with eq, neq, isAnyOf, isNoneOf - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-version)
 - R97: odrl:virtualLocation is only compatible with eq, neq, isAnyOf, isNoneOf - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-virtualLocation)
 
-**See requirements included ([compatibility](https://docs.google.com/spreadsheets/d/1DTzZ7HJ0AdfZAZlDA73XC3kHF6jSCQxUuJO_-gCRC_Q/edit?usp=drive_link))**
-
-## Constraint rightOperand values
-Each XSD datatype also includes its subtypes (e.g. xsd:integer is an xsd:decimal), see https://www.w3.org/TR/xmlschema11-2/#built-in-datatypes.
+### Constraint rightOperand values
+Each datatype includes its [subtypes](https://www.w3.org/TR/xmlschema11-2/#built-in-datatypes), so xsd:integer is also an xsd:decimal. See the [summary table](Constraint-Compatibility.md) and the [spreadsheet](https://docs.google.com/spreadsheets/d/1DTzZ7HJ0AdfZAZlDA73XC3kHF6jSCQxUuJO_-gCRC_Q/edit?usp=sharing) with our decisions.
 
 - R50: The rightOperand of odrl:count must be a positive xsd:integer (1 or more) - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-count)
 - R52: The rightOperand for odrl:dateTime must be xsd:date or xsd:dateTime - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-dateTime)
@@ -160,67 +156,26 @@ Each XSD datatype also includes its subtypes (e.g. xsd:integer is an xsd:decimal
 - R96: The rightOperand for odrl:version must be a string - Warning - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-version)
 - R98: The rightOperand for odrl:virtualLocation must be a string - Warning - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-virtualLocation)
 
-## Profiles
+### Profiles
 Terms outside the ODRL vocabulary need a declared profile.
 
+- R13: An action must belong to the ODRL vocabulary or be typed as odrl:Action in a loaded profile - Violation - [ODRL 2.2 Section 2.4](https://www.w3.org/TR/odrl-model/#action)
+- R24: Constraint terms must belong to the ODRL vocabulary or be typed in a loaded profile - Violation - [ODRL 2.2 Section 2.5.1](https://www.w3.org/TR/odrl-model/#constraint-class)
+- R32: An action outside the ODRL vocabulary requires a declared odrl:profile - Violation - [Wiki V12](https://www.w3.org/2016/poe/wiki/Validation#V12._In_absence_of_profile.2C_only_ODRL_actions_can_be_used) - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
+- R33: A constraint term outside the ODRL vocabulary requires a declared odrl:profile - Violation - [Wiki V13](https://www.w3.org/2016/poe/wiki/Validation#V13._In_absence_of_profile.2C_only_ODRL_left_operands_can_be_used) - [Wiki V14](https://www.w3.org/2016/poe/wiki/Validation#V14._In_absence_of_profile.2C_only_ODRL_operators_can_be_used) - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
+- R35: odrl:includedIn must be odrl:use or odrl:transfer and appear at most once - Violation - [ODRL 2.2 Section 2.4](https://www.w3.org/TR/odrl-model/#action)
+- R41: The leftOperand must belong to the ODRL vocabulary or be typed as odrl:LeftOperand in a loaded profile - Violation - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
+- R42: The operator must be a standard ODRL operator or be typed as odrl:Operator in a loaded profile - Violation - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
+- R113: Each implies value must be an Action - Violation - [ODRL 2.2 Section 2.4](https://www.w3.org/TR/odrl-model/#action)
 - R122: A declared profile that is not supported by the validator is reported. Its terms are not in the shapes, so they are reported as unknown (R13, R41, R42) - Warning - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
 
+---
+
 ## Inconsistencies
-Inconsistencies between rules, or between constraints of a rule, detected with N3 rules after the validation, only when the input has no violations. An inconsistent policy is still valid.
+Inconsistencies between rules and between constraints of a rule. An inconsistent policy is still valid. The combinations of constraints that are checked are listed in [Constraint conflicts](Constraint-Conflicts.md).
+
 
 - I1: A duty and a prohibition with the same assignee, target and action and overlapping constraints are in conflict - Conflict
 - I2: A permission and a prohibition with the same assignee, target and action and overlapping constraints are in conflict, and the conflict strategy decides which one prevails - Conflict
 - I3: Two constraints of a rule with the same left operand that can never be satisfied together are in conflict - Conflict
 
-
-## Cardinality ODRL model for atomic policies
-
-
-| Class | Property | Cardinality | Type | Level |
-|---|---|---|---|---|
-| **Policy** | `uid` | 1 | IRI | MUST |
-| Policy | `permission` / `prohibition` / `obligation` | ≥1 (across the three) | Rule | MUST |
-| Policy | `profile` | 0..n | IRI | MAY (MUST if non-Core terms are used) |
-| Policy | `inheritFrom` | 0..n | IRI | MAY |
-| Policy | `conflict` | 0..1 | ConflictTerm | MAY (default `invalid`) |
-| **Offer** | `assigner` | 1 | Party | MUST |
-| **Agreement** | `assigner` | 1 | Party | MUST |
-| Agreement | `assignee` | 1 | Party | MUST |
-| **Asset** | `uid` | 0..1 | IRI | SHOULD |
-| Asset | `partOf` | 0..n | AssetCollection | MAY |
-| **AssetCollection** | `source` | 0..1 | IRI | MAY |
-| AssetCollection | `refinement` | 0..n | Constraint | MAY |
-| **Party** | `uid` | 0..1 | IRI | SHOULD |
-| Party | `partOf` | 0..n | PartyCollection | MAY |
-| **PartyCollection** | `source` | 0..1 | IRI | MAY |
-| PartyCollection | `refinement` | 0..n | Constraint | MAY |
-| **Action** | `refinement` | 0..n | Constraint | MAY |
-| Action | `includedIn` | 1 (except `use` / `transfer`) | Action | MUST |
-| Action | `implies` | 0..n | Action | MAY |
-| **Constraint** | `uid` | 0..1 | IRI | MAY |
-| Constraint | `leftOperand` | 1 | LeftOperand | MUST |
-| Constraint | `operator` | 1 | Operator | MUST |
-| Constraint | `rightOperand` XOR `rightOperandReference` | 1 (one or the other, never both) | literal / IRI / RightOperand (or list, for set operators) | MUST |
-| Constraint | `dataType` | 0..1 | datatype | MAY |
-| Constraint | `unit` | 0..1 | IRI | MAY |
-| Constraint | `status` | 0..1 | value | MAY |
-| **LogicalConstraint** | `uid` | 0..1 | IRI | MAY |
-| LogicalConstraint | `operand` | 1 (list) | list of Constraint | MUST |
-| **Rule** | `action` | 1 | Action | MUST |
-| Rule | `relation` (sub-property) | 0..1 | Asset | MAY |
-| Rule | `function` (sub-property) | 0..n | Party | MAY |
-| Rule | `failure` (sub-property) | 0..n | Rule | MAY |
-| Rule | `constraint` | 0..n | Constraint / LogicalConstraint | MAY |
-| Rule | `uid` | 0..1 | IRI | MAY |
-| **Permission** | `target` | 1 | Asset | MUST |
-| Permission | `assigner` | 0..1 | Party | MAY |
-| Permission | `assignee` | 0..1 | Party | MAY |
-| Permission | `duty` | 0..n | Duty | MAY |
-| **Prohibition** | `target` | 1 | Asset | MUST |
-| Prohibition | `assigner` | 0..1 | Party | MAY |
-| Prohibition | `assignee` | 0..1 | Party | MAY |
-| Prohibition | `remedy` | 0..n | Duty | MAY |
-| **Duty** | `target` | 0..1 | Asset | MAY |
-| Duty | `assigner` | 0..1 | Party | MAY |
-| Duty | `assignee` | 0..1 | Party | MAY |
-| Duty | `consequence` | 0..n | Duty | MAY (only if referenced by `duty` / `obligation`) |
