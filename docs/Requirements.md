@@ -6,15 +6,15 @@ The requirements are based on the [ODRL 2.2 information model](https://www.w3.or
 Before the validation, the policies are normalized (`src/Normalisation.ts`). The IDs are the ones of the wiki.
 
 - N1: Parties and assets declared out of the policy (assigneeOf, assignerOf, hasPolicy) are moved into the rules - [Wiki N1](https://www.w3.org/2016/poe/wiki/Validation#N1._Internalization_of_parties_and_assets_declared_out_of_the_policy)
-- N2: The type of the policy elements is added when it can be inferred - [Wiki N2](https://www.w3.org/2016/poe/wiki/Validation#N2._Type_declaration_of_policy_elements) - Only rule types
-- *N3: The inheritFrom rules are applied, so each policy is self-contained - [Wiki N3](https://www.w3.org/2016/poe/wiki/Validation#N3._Application_of_inheritance_rules) - Not implemented*
+- N2: The type of the policy, its rules, constraints and logical constraints is added when it can be inferred - [Wiki N2](https://www.w3.org/2016/poe/wiki/Validation#N2._Type_declaration_of_policy_elements)
+- N3: The rules and policy-level properties of a parent policy are copied to its children - [Wiki N3](https://www.w3.org/2016/poe/wiki/Validation#N3._Application_of_inheritance_rules)
 - N4: Policy-level properties are copied to each rule (compact policies) - [Wiki N4](https://www.w3.org/2016/poe/wiki/Validation#N4._Interiorizing_policy-level_properties)
 - N5: Compound rules are split into rules with one assigner, assignee, action and target - [Wiki N5](https://www.w3.org/2016/poe/wiki/Validation#N5._Expansion_from_compound_to_irreducible_rules)
 - *N6: The actions included in the action of a rule are added - [Wiki N6](https://www.w3.org/2016/poe/wiki/Validation#N6._Inferences_derived_from_odrl:includedIn) - Not implemented*
 - *N7: The actions implied by the action of a rule are added - [Wiki N7](https://www.w3.org/2016/poe/wiki/Validation#N7._Inferences_derived_from_odrl:implies) - Not implemented*
 - *N8: The parts of an AssetCollection are added as targets - [Wiki N8](https://www.w3.org/2016/poe/wiki/Validation#N8._Inferences_derived_from_odrl:partOf_for_Asset_Collection) - Not implemented*
 - *N9: The members of a PartyCollection are added as assignees - [Wiki N9](https://www.w3.org/2016/poe/wiki/Validation#N9._Inferences_derived_from_odrl:partOf_for_Party_Collection) - Not implemented*
-- *N10: A replaced policy (isReplacedBy) is substituted by the new one - [Wiki N10](https://www.w3.org/2016/poe/wiki/Validation#N10._Policy_Replacement) - Not implemented*
+- N10: A replaced policy (dct:isReplacedBy) takes the content of the policy that replaces it - [Wiki N10](https://www.w3.org/2016/poe/wiki/Validation#N10._Policy_Replacement)
 
 ## Compliance
 
@@ -31,7 +31,7 @@ Before the validation, the policies are normalized (`src/Normalisation.ts`). The
 - R108: A permission of a policy must not be typed as a Prohibition or Duty - Violation - [Wiki V22](https://www.w3.org/2016/poe/wiki/Validation#V22._Every_prohibition_must_be_disjoint_with_permissions_and_obligations) - [ODRL 2.2 Section 2.6.1](https://www.w3.org/TR/odrl-model/#permission)
 - R109: An obligation of a policy must not be typed as a Permission or Prohibition - Violation - [Wiki V22](https://www.w3.org/2016/poe/wiki/Validation#V22._Every_prohibition_must_be_disjoint_with_permissions_and_obligations) - [ODRL 2.2 Section 2.6.4](https://www.w3.org/TR/odrl-model/#duty-policy)
 - R110: A prohibition of a policy must not be typed as a Permission or Duty - Violation - [Wiki V22](https://www.w3.org/2016/poe/wiki/Validation#V22._Every_prohibition_must_be_disjoint_with_permissions_and_obligations) - [ODRL 2.2 Section 2.6.2](https://www.w3.org/TR/odrl-model/#prohibition)
-- *R111: A policy must not inherit from itself, directly or indirectly - Violation - [Wiki V24](https://www.w3.org/2016/poe/wiki/Validation#V24._No_policy_can_inherit_directly_or_indirectly_from_itself) - [ODRL 2.2 Section 2.9](https://www.w3.org/TR/odrl-model/#inheritance) - Not implemented*
+- R111: A policy must not inherit from itself, directly or indirectly - Violation (normalization error) - [Wiki V24](https://www.w3.org/2016/poe/wiki/Validation#V24._No_policy_can_inherit_directly_or_indirectly_from_itself) - [ODRL 2.2 Section 2.9](https://www.w3.org/TR/odrl-model/#inheritance)
 
 ### Rule
 - R09: Every rule in an Offer must have exactly one assigner - Violation - [Wiki V4](https://www.w3.org/2016/poe/wiki/Validation#V4._Every_rule_in_an_offer_must_have_exactly_one_assigner) - [ODRL 2.2 Section 2.1.2](https://www.w3.org/TR/odrl-model/#policy-offer)
@@ -137,7 +137,7 @@ Before the validation, the policies are normalized (`src/Normalisation.ts`). The
 ## Constraint rightOperand values
 Each XSD datatype also includes its subtypes (e.g. xsd:integer is an xsd:decimal), see https://www.w3.org/TR/xmlschema11-2/#built-in-datatypes.
 
-- R50: The rightOperand of odrl:count must be an xsd:integer, not negative and greather than 1. - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-count)
+- R50: The rightOperand of odrl:count must be a positive xsd:integer (1 or more) - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-count)
 - R52: The rightOperand for odrl:dateTime must be xsd:date or xsd:dateTime - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-dateTime)
 - R54: The rightOperand for odrl:delayPeriod must be an xsd:duration - Violation - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-delayPeriod)
 - R56: The rightOperand for odrl:deliveryChannel must be an IRI, a string, or a list of these - Warning - [Vocab](https://www.w3.org/TR/odrl-vocab/#term-deliveryChannel)
@@ -163,14 +163,14 @@ Each XSD datatype also includes its subtypes (e.g. xsd:integer is an xsd:decimal
 ## Profiles
 Terms outside the ODRL vocabulary need a declared profile.
 
-- R122: A declared profile that is not loaded is reported, because its terms are not validated - Warning - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
+- R122: A declared profile that is not supported by the validator is reported. Its terms are not in the shapes, so they are reported as unknown (R13, R41, R42) - Warning - [ODRL 2.2 Section 3.3](https://www.w3.org/TR/odrl-model/#profile-mechanism)
 
 ## Inconsistencies
-Conflicts between rules, detected with N3 rules after the validation.
+Inconsistencies between rules, or between constraints of a rule, detected with N3 rules after the validation, only when the input has no violations. An inconsistent policy is still valid.
 
-- I1: A duty and a prohibition with the same assignee, target and action constitute a conflict - Conflict - **New**
-- I2: A permission and a prohibition with the same assignee, target and action constitute a conflict - Conflict - **New**
-- I3: Two constraints in the same rule with the same left operand and the eq operator must not have different right operands, as the rule could never be satisfied - Conflict - **New**
+- I1: A duty and a prohibition with the same assignee, target and action and overlapping constraints are in conflict - Conflict
+- I2: A permission and a prohibition with the same assignee, target and action and overlapping constraints are in conflict, and the conflict strategy decides which one prevails - Conflict
+- I3: Two constraints of a rule with the same left operand that can never be satisfied together are in conflict - Conflict
 
 
 ## Cardinality ODRL model for atomic policies
